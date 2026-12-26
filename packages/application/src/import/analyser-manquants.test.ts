@@ -19,7 +19,7 @@ describe('analyserManquants', () => {
   it.each([
     ['5 à 8', [5, 6, 7, 8]],
     ['5-6', [5, 6]],
-  ])('donne un manquant par tome de « %s », avec les mêmes renseignements', (plage, numeros) => {
+  ])('donne un manquant par tome de « %s », et passe le titre commun en remarque', (plage, numeros) => {
     const csv = onglet(
       varne(plage, {
         Titre: 'La Mine',
@@ -37,15 +37,22 @@ describe('analyserManquants', () => {
         serie: 'Les Gobelins de Varne',
         manquants: numeros.map((numero) => ({
           tome: { libelle: String(numero), numero },
-          titre: 'La Mine',
+          // gardé comme titre, il ne serait celui d'aucun tome et le manquant ne partirait jamais
+          titre: null,
           fiabilite: 'probable',
           verifie: true,
-          remarque: 'vu en librairie',
+          remarque: 'La Mine\nvu en librairie',
         })),
         semblecommande: false,
         message: null,
       },
     ]);
+  });
+
+  it('garde le titre d’un tome seul', () => {
+    const [ligne] = analyserManquants(onglet(varne('5', { Titre: 'La Mine' })));
+
+    expect(ligne?.manquants).toMatchObject([{ titre: 'La Mine', remarque: null }]);
   });
 
   it.each(['2 et +', 'Suite'])('garde tel quel le libellé ouvert « %s »', (libelle) => {
@@ -85,6 +92,9 @@ describe('analyserManquants', () => {
   it.each([
     ['Commandé, pas encore reçu', true],
     ['COMMANDE le 3 mai', true],
+    ['Commandés le 3 mai', true],
+    ['BD commandée', true],
+    ['pas encore commandés', false],
     ['à commander', false],
     ['pas encore commandé', false],
     ['non commandé', false],

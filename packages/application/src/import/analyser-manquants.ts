@@ -58,7 +58,10 @@ export function analyserManquants(csv: Csv): ManquantAnalyse[] {
 
     const saisie = cellule('Fiabilité').trim();
     const fiabilite = FIABILITES.get(normaliser(saisie));
-    const notes = [cellule('Remarque'), fiabilite ? '' : `Fiabilité : ${saisie}`];
+    const titre = cellule('Titre').trim();
+    // le titre commun d'une plage n'est celui d'aucun tome
+    const titreCommun = plage && plage.length > 1 ? titre : '';
+    const notes = [titreCommun, cellule('Remarque'), fiabilite ? '' : `Fiabilité : ${saisie}`];
     const remarque = notes.filter((note) => note.trim()).join('\n') || null;
 
     return {
@@ -66,7 +69,7 @@ export function analyserManquants(csv: Csv): ManquantAnalyse[] {
       etat: 'ok',
       manquants: (plage?.map(String) ?? [libelle]).map((tome) => ({
         tome: lireTome(tome),
-        titre: cellule('Titre').trim() || null,
+        titre: titreCommun ? null : titre || null,
         fiabilite: fiabilite ?? 'a_verifier',
         verifie,
         remarque,
@@ -81,5 +84,5 @@ export function analyserManquants(csv: Csv): ManquantAnalyse[] {
 /** « Commandé, pas encore reçu », mais ni « à commander » ni « pas commandé ». */
 function sembleCommande(remarque: string): boolean {
   const texte = normaliser(remarque);
-  return /\bcommande\b/.test(texte) && !/\b(pas|non|jamais) (encore )?commande\b/.test(texte);
+  return /\bcommandee?s?\b/.test(texte) && !/\b(pas|non|jamais) (encore )?commandee?s?\b/.test(texte);
 }
