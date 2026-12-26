@@ -107,6 +107,14 @@ describe('choix de l’album', () => {
     ).rejects.toMatchObject({ code: 'ALBUM_SEMBLABLE' });
   });
 
+  it('le tome est comparé d’après son libellé lu, « 1.0 » valant « 1 »', async () => {
+    const tome = { libelle: '1.0', numero: null };
+
+    await expect(ajouter({ fiche: { ...okko1, tome } })).rejects.toMatchObject({
+      code: 'ALBUM_SEMBLABLE',
+    });
+  });
+
   it('confirmé nouveau, un album semblable est créé', async () => {
     const { ids } = await ajouter({ fiche: okko1, confirmeNouveau: true });
 

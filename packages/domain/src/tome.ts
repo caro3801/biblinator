@@ -20,10 +20,15 @@ export function lireTome(libelle: string): Tome {
   return { libelle: String(numero), numero };
 }
 
+// normaliser() transforme « à » en « a »
+const lireBornes = (libelle: string) => /^(\d+) ?[a–-] ?(\d+)$/.exec(normaliser(libelle));
+
+/** Vrai aussi pour une plage que `developperPlage` refuse. */
+export const estPlage = (libelle: string): boolean => lireBornes(libelle) !== null;
+
 /** Les numéros d'une plage fermée (« 5 à 8 », « 5-6 »), ou `null` si ce n'en est pas une. */
 export function developperPlage(libelle: string): number[] | null {
-  // normaliser() transforme « à » en « a »
-  const bornes = /^(\d+) ?[a–-] ?(\d+)$/.exec(normaliser(libelle));
+  const bornes = lireBornes(libelle);
   if (!bornes) return null;
 
   const debut = Number(bornes[1]);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { developperPlage, ErreurMetier, lireTome } from './index.ts';
+import { developperPlage, ErreurMetier, estPlage, lireTome } from './index.ts';
 
 describe('lireTome', () => {
   it('donne un numéro de tri à un tome numéroté', () => {
@@ -53,5 +53,16 @@ describe('developperPlage', () => {
   it.each(['1-201', '1-1000', '8-5'])('refuse la plage « %s »', (libelle) => {
     expect(() => developperPlage(libelle)).toThrow(ErreurMetier);
     expect(() => developperPlage(libelle)).toThrow('IMPORT_INVALIDE');
+  });
+});
+
+describe('estPlage', () => {
+  // trop longue ou à l'envers, une plage n'en désigne pas pour autant un tome
+  it.each(['5 à 8', ' 5-6 ', '1 – 3', '1-1000', '8-5'])('« %s » en est une', (libelle) => {
+    expect(estPlage(libelle)).toBe(true);
+  });
+
+  it.each(['5', '2 et +', 'HS 2', 'Intégrale', ''])('« %s » n’en est pas une', (libelle) => {
+    expect(estPlage(libelle)).toBe(false);
   });
 });

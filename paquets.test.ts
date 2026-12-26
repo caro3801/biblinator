@@ -26,7 +26,7 @@ describe('test:unit d’un paquet', () => {
 
       const attendus = globSync(`${dossier}/src/**/*.test.ts`, {
         cwd: racine,
-        exclude: ['**/*.integration.test.ts'],
+        exclude: ['**/*.integration.test.ts', '**/*.charge.test.ts'],
       });
       expect(fichiers.map(({ file }) => relative(racine, file)).sort()).toEqual(
         attendus.sort(),

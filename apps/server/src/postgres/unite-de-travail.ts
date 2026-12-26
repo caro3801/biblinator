@@ -37,18 +37,18 @@ export function creerUniteDeTravailPostgres(deps: Dependances): UniteDeTravail {
           return (await resultatEnregistre(client, ctx)) as R;
         }
 
-        let resume: Parameters<Transaction['definirResume']>[0] | null = null;
+        let resume: string | null = null;
         const resultat = await action({
           evenements: journalEcrit(client, bibliothequeId, ids, async () => operation),
           vues: vuesPostgres(client),
           comptes: comptesPostgres(client),
           definirResume: (nouveau) => {
-            resume = nouveau;
+            resume = JSON.stringify(nouveau);
           },
         });
         await client.query('update operations set resume = $2, resultat = $3 where id = $1', [
           id,
-          resume && JSON.stringify(resume),
+          resume,
           // `undefined` reste absent, à la différence du `null` JSON
           JSON.stringify(resultat),
         ]);
@@ -99,8 +99,10 @@ export function creerUniteDeTravailPostgres(deps: Dependances): UniteDeTravail {
 async function verrouiller(client: ClientBase, bibliothequeIds: Id[]): Promise<void> {
   if (bibliothequeIds.length === 0) return;
   await client.query('select pg_advisory_xact_lock_shared($1, $2)', [...VERROU_JOURNAL]);
-  for (const id of bibliothequeIds.toSorted()) {
-    await client.query('select pg_advisory_xact_lock(hashtextextended($1, 0))', [id]);
+  for (const id of bibliothequeIds.map((id) => id.toLowerCase()).toSorted()) {
+    await client.query('select pg_advisory_xact_lock(hashtextextended($1::uuid::text, 0))', [
+      id,
+    ]);
   }
 }
 

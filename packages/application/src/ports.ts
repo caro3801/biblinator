@@ -27,7 +27,10 @@ export interface EvenementEnregistre {
 }
 
 export interface EventStore {
-  /** Dans une écriture, un flux d'une autre bibliothèque est rendu vide. */
+  /**
+   * Dans une écriture, un flux d'une autre bibliothèque est rendu vide. Dans une lecture, rien
+   * n'est filtré : à l'appelant de vérifier `bibliothequeId`.
+   */
   charger(flux: string): Promise<EvenementEnregistre[]>;
   /** `versionAttendue` : celle du dernier événement du flux, 0 s'il est vide. */
   ajouter(

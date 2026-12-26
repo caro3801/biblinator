@@ -7,7 +7,8 @@ import type {
 } from '@bedenator/domain';
 import { z } from 'zod';
 
-const Id = z.uuid();
+/** En minuscules, comme PostgreSQL les rend : les comparaisons distinguent la casse. */
+const Id = z.uuid().toLowerCase();
 const Role = z.enum(['membre', 'invite']);
 const Texte = z.string().nullable();
 
@@ -111,7 +112,7 @@ export const Commande = z.union([
     serieId: Id,
     /** `null` pour un trou détecté, que personne n'a noté. */
     manquantId: Id.nullable(),
-    /** Obligatoire pour un trou ou un libellé ouvert (« 2 et + ») ; ignoré sinon. */
+    /** Obligatoire pour un trou, un libellé ouvert (« 2 et + ») ou une plage ; ignoré sinon. */
     tome: z.string().exactOptional(),
     statut,
   }),

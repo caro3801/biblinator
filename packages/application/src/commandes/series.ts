@@ -1,4 +1,4 @@
-import type { Id } from '@bedenator/domain';
+import { ErreurMetier, normaliser, type Id } from '@bedenator/domain';
 import type { CommandeDe, Execution, Ids } from './execution.ts';
 
 type CommandeDeSerie = CommandeDe<
@@ -21,6 +21,10 @@ export async function gererSerie(e: Execution, cmd: CommandeDeSerie): Promise<Id
     }
     case 'RenommerSerie': {
       const serie = await series.trouverCible(cmd.cible);
+      const nouveauNom = normaliser(cmd.nom) !== normaliser(serie.etat.nom);
+      if (nouveauNom && (await e.vues.serieParNom(e.bibliothequeId, cmd.nom))) {
+        throw new ErreurMetier('SERIE_EXISTE');
+      }
       await serie.executer({ type: 'Renommer', nom: cmd.nom });
       return {};
     }

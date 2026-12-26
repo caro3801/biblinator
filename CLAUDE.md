@@ -32,6 +32,7 @@ pnpm passe par corepack (le raccourci global demanderait sudo) : écrire `corepa
 - `corepack pnpm install`
 - `corepack pnpm test:unit` (sans conteneur, contient le contrôle d'architecture `architecture.test.ts`)
 - `corepack pnpm test:integration` (fichiers `*.integration.test.ts`)
+- `corepack pnpm test:charge` (fichiers `*.charge.test.ts`, durées sur 10 000 exemplaires) : à lancer seul, jamais en parallèle
 - `corepack pnpm typecheck`
 - `corepack pnpm lint`
 

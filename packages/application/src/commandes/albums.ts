@@ -1,5 +1,6 @@
 import {
   ErreurMetier,
+  lireTome,
   normaliserIsbn,
   type CleAlbum,
   type FicheAlbum,
@@ -17,7 +18,8 @@ export async function choisirAlbum(e: Execution, choix: ChoixAlbum): Promise<Id>
 
   const { fiche, confirmeNouveau = false } = choix;
   if (!confirmeNouveau) {
-    const { serie, tome, titre } = fiche;
+    const { serie, titre } = fiche;
+    const tome = fiche.tome && lireTome(fiche.tome.libelle);
     const isbn = fiche.isbn && normaliserIsbn(fiche.isbn);
     const semblables = await chercherSemblables(e, { isbn, serie, tome, titre });
     if (semblables.albums.length > 0) throw new ErreurMetier('ALBUM_SEMBLABLE', semblables);

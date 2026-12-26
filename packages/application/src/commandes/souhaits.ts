@@ -1,7 +1,9 @@
 import {
   ErreurMetier,
+  estPlage,
   estTomeOuvert,
   lireTome,
+  memeTome,
   type Id,
   type Manquant,
   type Tome,
@@ -38,32 +40,56 @@ async function lierManquant(
     if (!manquant) throw new ErreurMetier('INTROUVABLE');
   }
 
-  // un libellé ouvert (« 2 et + ») reste tel quel : le tome choisi devient un manquant à part
-  if (!manquant || estTomeOuvert(manquant.tome)) {
-    manquant = {
-      manquantId: e.nouvelId(),
-      tome: lireTomePrecis(tome),
-      titre: null,
-      fiabilite: 'probable',
-      verifie: false,
-      remarque: null,
-    };
-    await serie.executer({ type: 'NoterManquant', manquant });
+  // un libellé ouvert (« 2 et + ») reste tel quel : le tome choisi est un manquant à part
+  if (!manquant || !estPrecis(manquant.tome)) {
+    const choisi = lireTomePrecis(tome);
+    manquant = [...serie.etat.manquants.values()].find((note) => memeTome(note.tome, choisi));
+    if (!manquant) {
+      manquant = {
+        manquantId: e.nouvelId(),
+        tome: choisi,
+        titre: null,
+        fiabilite: 'probable',
+        verifie: false,
+        remarque: null,
+      };
+      await serie.executer({ type: 'NoterManquant', manquant });
+    }
   }
 
+  await refuserDejaSouhaite(e, manquant.manquantId);
   const albumId = await albumDuManquant(e, { id: serieId, nom: serie.etat.nom }, manquant);
   return { albumId, manquantId: manquant.manquantId };
 }
 
 function lireTomePrecis(saisie = ''): Tome {
   const tome = lireTome(saisie);
-  if (!tome.libelle || estTomeOuvert(tome)) throw new ErreurMetier('TOME_REQUIS');
+  if (!tome.libelle || !estPrecis(tome)) throw new ErreurMetier('TOME_REQUIS');
   return tome;
+}
+
+/** Ni libellé ouvert ni plage : désigne un seul tome. */
+function estPrecis(tome: Tome): boolean {
+  return !estTomeOuvert(tome) && !estPlage(tome.libelle);
+}
+
+/** Par le lien du souhait : la fiche de son album a pu être corrigée depuis. */
+async function refuserDejaSouhaite(e: Execution, manquantId: Id): Promise<void> {
+  const souhait = (await e.vues.souhaits(e.bibliothequeId)).find(
+    (lu) => lu.manquantId === manquantId && (lu.statut === 'a_acheter' || lu.statut === 'commande'),
+  );
+  if (!souhait) return;
+
+  const albums = (await e.vues.albums(e.bibliothequeId))
+    .filter(({ id }) => id === souhait.albumId)
+    .map(({ id, version, titre }) => ({ id, version, titre }));
+  throw new ErreurMetier('ALBUM_SEMBLABLE', { albums, souhaitOuvertId: souhait.id });
 }
 
 /**
  * Reprend l'album de même série, tome et titre, laissé par un souhait abandonné ou un exemplaire
- * retiré : personne n'a saisi de fiche à comparer. Refuse s'il est déjà souhaité.
+ * retiré : personne n'a saisi de fiche à comparer. Refuse s'il est déjà souhaité ou possédé, ou
+ * s'il faut choisir entre plusieurs.
  */
 async function albumDuManquant(
   e: Execution,
@@ -72,9 +98,10 @@ async function albumDuManquant(
 ): Promise<Id> {
   const cle = { isbn: null, serie: serie.nom, tome, titre };
   const semblables = await chercherSemblables(e, cle);
-  if (semblables.souhaitOuvertId) throw new ErreurMetier('ALBUM_SEMBLABLE', semblables);
-
-  const [connu] = semblables.albums;
+  const [connu, autre] = semblables.albums;
+  if (semblables.souhaitOuvertId || autre || (connu && (await estPossede(e, connu.id)))) {
+    throw new ErreurMetier('ALBUM_SEMBLABLE', semblables);
+  }
   if (connu) return connu.id;
   return creerAlbum(e, {
     serieId: serie.id,
@@ -84,6 +111,11 @@ async function albumDuManquant(
     editeur: null,
     isbn: null,
   });
+}
+
+async function estPossede(e: Execution, albumId: Id): Promise<boolean> {
+  const exemplaires = await e.vues.exemplaires(e.bibliothequeId);
+  return exemplaires.some((exemplaire) => exemplaire.albumId === albumId && !exemplaire.retire);
 }
 
 export async function commanderSouhait(

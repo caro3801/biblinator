@@ -1,8 +1,10 @@
 import { Commande } from '@bedenator/contracts';
+import type { EvenementMetier } from '@bedenator/domain';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { uuid } from '../test/aides.ts';
 import {
   ALICE,
+  BIBLIOTHEQUE,
   BRUNO,
   CAMILLE_INVITEE,
   creerCollection,
@@ -117,8 +119,10 @@ describe('executerCommande', () => {
   });
 
   describe('version affichée', () => {
-    const perimer = (cmd: CommandeSaisie, version: number): CommandeSaisie =>
-      JSON.parse(JSON.stringify(cmd), (cle, valeur) => (cle === 'version' ? version : valeur));
+    const remarque: EvenementMetier = {
+      type: 'RemarqueModifiee',
+      donnees: { remarque: 'Coin plié' },
+    };
     const versionnees = EXEMPLES.filter((cmd) => JSON.stringify(cmd).includes('"version"'));
 
     it('accompagne toute commande sur ce qui existe déjà', () => {
@@ -133,11 +137,22 @@ describe('executerCommande', () => {
     });
 
     it.each(enCas(versionnees))('%s : dépassée, elle est refusée', async (_type, cmd) => {
-      await expect(collection.envoyer(perimer(cmd, 99))).rejects.toMatchObject({
-        code: 'CONFLIT_VERSION',
+      // quelqu'un d'autre a changé chaque agrégat depuis l'affichage
+      await collection.semer({
+        [`bibliotheque-${BIBLIOTHEQUE}`]: [
+          { type: 'EmplacementAjoute', donnees: { emplacementId: uuid(23), nom: 'Entrée' } },
+        ],
+        [`serie-${OKKO}`]: [{ type: 'TrouIgnore', donnees: { numero: 8 } }],
+        [`album-${OKKO_1}`]: [{ type: 'IsbnAssocie', donnees: { isbn: '9782344000000' } }],
+        [`exemplaire-${EXEMPLAIRE}`]: [remarque],
+        [`exemplaire-${EXEMPLAIRE_RETIRE}`]: [remarque],
+        [`souhait-${SOUHAIT}`]: [{ type: 'SouhaitCommande', donnees: {} }],
       });
+      const { length } = await collection.nouveaux();
 
-      expect(await collection.nouveaux()).toEqual([]);
+      await expect(collection.envoyer(cmd)).rejects.toMatchObject({ code: 'CONFLIT_VERSION' });
+
+      expect(await collection.nouveaux()).toHaveLength(length);
     });
   });
 

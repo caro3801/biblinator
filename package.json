@@ -20,6 +20,7 @@
   "scripts": {
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
+    "test:charge": "vitest run --project charge",
     "typecheck": "tsc -p tsconfig.json && tsc -p packages/domain && tsc -p packages/contracts && tsc -p packages/application && tsc -p apps/server && vue-tsc -p apps/web",
     "lint": "eslint --max-warnings 0 ."
   }

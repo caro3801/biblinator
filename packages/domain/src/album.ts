@@ -1,6 +1,6 @@
 import { normaliserIsbn } from './isbn.ts';
 import { ErreurMetier, type Decideur, type Id } from './partage.ts';
-import type { Tome } from './tome.ts';
+import { lireTome, type Tome } from './tome.ts';
 
 export interface FicheAlbum {
   serieId: Id | null;
@@ -60,7 +60,7 @@ function lireFiche(saisie: FicheAlbum): FicheAlbum {
 
   return {
     serieId,
-    tome: tome?.libelle.trim() ? { libelle: tome.libelle.trim(), numero: tome.numero } : null,
+    tome: tome?.libelle.trim() ? lireTome(tome.libelle) : null,
     titre,
     auteurs: saisie.auteurs.map((auteur) => auteur.trim()).filter(Boolean),
     editeur: saisie.editeur?.trim() || null,

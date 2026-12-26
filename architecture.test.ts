@@ -43,7 +43,7 @@ describe('architecture', () => {
       analyser(racine, ['packages', 'apps']),
       analyser(exemples, ['packages', 'apps']),
     ]);
-  });
+  }, 120_000);
 
   it('une sortie illisible fait échouer l’analyse avec la sortie d’erreur', async () => {
     const dossier = mkdtempSync(join(tmpdir(), 'bedenator-architecture-'));

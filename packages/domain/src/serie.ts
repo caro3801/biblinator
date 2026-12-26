@@ -1,5 +1,5 @@
 import { ErreurMetier, type Decideur, type Id } from './partage.ts';
-import type { Tome } from './tome.ts';
+import { lireTome, type Tome } from './tome.ts';
 
 export type Fiabilite = 'sur' | 'probable' | 'a_verifier';
 
@@ -107,17 +107,10 @@ function lireNom(saisie: string): string {
 
 /** Champ par champ : l'événement ne garde rien d'autre de ce que l'appelant a transmis. */
 function lireManquant(saisie: Manquant): Manquant {
-  const { manquantId, tome, titre, fiabilite, verifie, remarque } = saisie;
-  const libelle = tome.libelle.trim();
-  if (!libelle) throw new ErreurMetier('TOME_REQUIS');
-  return {
-    manquantId,
-    tome: { libelle, numero: tome.numero },
-    titre,
-    fiabilite,
-    verifie,
-    remarque,
-  };
+  const { manquantId, titre, fiabilite, verifie, remarque } = saisie;
+  const tome = lireTome(saisie.tome.libelle);
+  if (!tome.libelle) throw new ErreurMetier('TOME_REQUIS');
+  return { manquantId, tome, titre, fiabilite, verifie, remarque };
 }
 
 function identiques(a: Manquant, b: Manquant): boolean {

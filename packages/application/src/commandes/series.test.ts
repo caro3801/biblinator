@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { uuid } from '../test/aides.ts';
 import {
   creerCollection,
   OKKO,
@@ -36,6 +37,47 @@ describe('commandes des séries', () => {
     });
 
     expect(await etat()).toMatchObject({ suivie: false, nom: 'Okko (Hub)' });
+  });
+
+  describe('RenommerSerie', () => {
+    const AAMA = uuid(34);
+    beforeEach(() =>
+      collection.semer({ [`serie-${AAMA}`]: [{ type: 'SerieAjoutee', donnees: { nom: 'Aâma' } }] }),
+    );
+    const renommer = (nom: string) =>
+      collection.envoyer({ type: 'RenommerSerie', cible: { id: OKKO, version: 5 }, nom });
+
+    it('refuse le nom d’une autre série, à la casse et aux accents près', async () => {
+      await expect(renommer(' AAMA ')).rejects.toMatchObject({ code: 'SERIE_EXISTE' });
+
+      expect((await etat()).nom).toBe('Okko');
+    });
+
+    it('permet de changer la casse et les accents de son propre nom', async () => {
+      await renommer('OKKÔ');
+
+      expect((await etat()).nom).toBe('OKKÔ');
+    });
+
+    it('le permet même si une autre série porte déjà ce nom', async () => {
+      await collection.semer({
+        [`serie-${uuid(29)}`]: [{ type: 'SerieAjoutee', donnees: { nom: 'okko' } }],
+      });
+
+      await renommer('OKKO');
+
+      expect((await etat()).nom).toBe('OKKO');
+    });
+
+    it('permet le nom d’une série d’une autre bibliothèque', async () => {
+      await collection.semer({
+        [`serie-${AAMA}`]: [{ type: 'SerieRenommee', donnees: { nom: 'Thorgal' } }],
+      });
+
+      await renommer('Aâma');
+
+      expect((await etat()).nom).toBe('Aâma');
+    });
   });
 
   it('NoterManquant garde tous les champs et rend l’identifiant du manquant', async () => {

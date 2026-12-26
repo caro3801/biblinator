@@ -4,7 +4,7 @@ import type {
   GenerateurIdentifiants,
 } from '@bedenator/application';
 import { ErreurMetier, type Id } from '@bedenator/domain';
-import type { ClientBase } from 'pg';
+import { DatabaseError, type ClientBase } from 'pg';
 import { projeter } from './projeter.ts';
 
 export interface LigneEvenement {
@@ -100,24 +100,34 @@ export function journalEcrit(
       const { id: operationId, auteurId, date } = await ouvrirOperation();
       for (const [rang, { type, donnees }] of evenements.entries()) {
         const suivante = version + rang + 1;
-        await client.query(
-          `insert into evenements (id, flux, version, bibliotheque_id, type, version_schema,
-             date, auteur_id, operation_id, donnees)
-           values ($1, $2, $3, $4, $5, 1, $6, $7, $8, $9)`,
-          [
-            ids.nouveau(),
-            flux,
-            suivante,
-            bibliothequeId,
-            type,
-            date,
-            auteurId,
-            operationId,
-            JSON.stringify(donnees),
-          ],
-        );
+        await client
+          .query(
+            `insert into evenements (id, flux, version, bibliotheque_id, type, version_schema,
+               date, auteur_id, operation_id, donnees)
+             values ($1, $2, $3, $4, $5, 1, $6, $7, $8, $9)`,
+            [
+              ids.nouveau(),
+              flux,
+              suivante,
+              bibliothequeId,
+              type,
+              date,
+              auteurId,
+              operationId,
+              JSON.stringify(donnees),
+            ],
+          )
+          .catch(refuserVersionPrise);
         await projeter(client, { flux, version: suivante, bibliothequeId, type, donnees });
       }
     },
   };
+}
+
+/** Une autre bibliothèque, dont le verrou est distinct, vient d'écrire dans ce flux. */
+function refuserVersionPrise(erreur: unknown): never {
+  if (erreur instanceof DatabaseError && erreur.constraint === 'evenements_flux_version_key') {
+    throw new ErreurMetier('CONFLIT_VERSION');
+  }
+  throw erreur;
 }

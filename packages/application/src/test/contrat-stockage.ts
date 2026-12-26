@@ -111,6 +111,15 @@ export function contratStockage(creer: () => Promise<UniteDeTravail>): void {
         expect(noms(await charger(FLUX))).toEqual(['un', 'deux']);
       });
 
+      it('refuse un événement sans données', async () => {
+        const ecriture = uow.executer(operation(1), (t) =>
+          t.evenements.ajouter(FLUX, 0, [{ type: 'SerieRenommee', donnees: undefined }]),
+        );
+
+        await expect(ecriture).rejects.toThrow();
+        expect(await charger(FLUX)).toEqual([]);
+      });
+
       it('contrôle la version même sans rien à ajouter', async () => {
         await ajouter(operation(1), FLUX, 0, 'un');
 
@@ -190,6 +199,25 @@ export function contratStockage(creer: () => Promise<UniteDeTravail>): void {
         await ajouter(operation(1), FLUX, 0, 'un');
 
         expect(noms(await charger(FLUX))).toEqual(['un']);
+      });
+
+      it('garde le résumé tel qu’il était quand il a été donné', async () => {
+        const resume = { texte: 'a importé 2 BD', empreinte: 'abc' };
+        await uow.executer({ ...operation(1), typeOperation: 'import' }, async (t) => {
+          await t.evenements.ajouter(FLUX, 0, [nomme('un')]);
+          t.definirResume(resume);
+          resume.texte = 'modifié pendant';
+        });
+        resume.empreinte = 'modifiée après';
+
+        const lus = await uow.lire(async ({ vues }) => ({
+          historique: await vues.historique(BIBLIOTHEQUE, { nombre: 1 }),
+          date: await vues.importParEmpreinte(BIBLIOTHEQUE, 'abc'),
+        }));
+        expect(lus).toMatchObject({
+          historique: [{ resume: 'a importé 2 BD' }],
+          date: MAINTENANT,
+        });
       });
 
       const creerSerie = (resultat: string) => async (ctx: Contexte) =>

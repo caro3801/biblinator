@@ -61,6 +61,14 @@ describe('Ajouter', () => {
       .alors([ajoute({ titre: 'Titre', editeur: null })]);
   });
 
+  it.each([
+    ['7', 2, { libelle: '7', numero: 7 }],
+    ['3.0', null, { libelle: '3', numero: 3 }],
+    ['Intégrale', 4, { libelle: 'Intégrale', numero: null }],
+  ])('tire le numéro du libellé « %s », pas du numéro reçu (%s)', (libelle, numero, tome) => {
+    etantDonne([]).quand(ajouter({ tome: { libelle, numero } })).alors([ajoute({ tome })]);
+  });
+
   it('refuse un ISBN faux', () => {
     etantDonne([]).quand(ajouter({ isbn: '9782723403520' })).alors('ISBN_INVALIDE');
   });

@@ -1,3 +1,6 @@
+-- Crée des vues vides : sur un journal qui contient déjà des événements, `reconstruireVues` doit
+-- suivre cette migration.
+--
 -- Vues de lecture : tout ici se recalcule depuis `evenements` (reconstruire.ts).
 -- Elles ne contiennent que des identifiants, jamais un nom recopié d'une autre vue.
 -- `retire` garde une ligne qui n'est plus affichée, mais que l'historique nomme encore.

@@ -73,7 +73,8 @@ export function estTomeOuvert(tome: Tome): boolean {
   return tome.numero === null && /(\+|\bsuite)$/.test(normaliser(tome.libelle));
 }
 
-function memeTome(a: Tome, b: Tome): boolean {
+/** Même numéro, ou même libellé si `a` n'a pas de numéro. */
+export function memeTome(a: Tome, b: Tome): boolean {
   if (a.numero !== null) return a.numero === b.numero;
   return normaliser(a.libelle) === normaliser(b.libelle);
 }

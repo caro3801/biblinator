@@ -113,6 +113,12 @@ describe('NoterManquant', () => {
     etantDonne([ajoutee, notee()]).quand(noter(saisi)).alors([]);
   });
 
+  it('tire le numéro du libellé, pas du numéro reçu', () => {
+    etantDonne([ajoutee])
+      .quand(noter({ ...cinq, tome: { libelle: '5', numero: 9 } }))
+      .alors([notee()]);
+  });
+
   it('refuse un tome sans libellé', () => {
     etantDonne([ajoutee])
       .quand(noter({ ...cinq, tome: { libelle: ' ', numero: null } }))

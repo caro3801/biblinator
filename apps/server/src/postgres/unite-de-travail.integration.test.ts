@@ -165,11 +165,47 @@ describe('unité de travail PostgreSQL', () => {
       expect(dedans).toBe('passé');
     });
 
-    it('executerCompte prend ses verrous dans l’ordre des identifiants', async () => {
+    it('la casse d’un identifiant ne change pas son verrou', async () => {
+      let ecriture: Promise<string> | undefined;
+      await avecVerrou(VERROU_BIBLIOTHEQUE, [BIBLIOTHEQUE], async () => {
+        ecriture = uow.executer(operation(1, BIBLIOTHEQUE.toUpperCase()), async () => 'fait');
+        await enAttente(1);
+      });
+
+      expect(await ecriture).toBe('fait');
+    });
+
+    it('un flux créé en même temps par deux bibliothèques est un conflit de version', async () => {
+      let seconde: Promise<unknown> | undefined;
+      await uow.executer(operation(1), async (t) => {
+        await t.evenements.ajouter(FLUX, 0, [EVENEMENT]);
+        seconde = uow
+          .executer(operation(2, AUTRE_BIBLIOTHEQUE), ({ evenements }) =>
+            evenements.ajouter(FLUX, 0, [EVENEMENT]),
+          )
+          .catch((erreur: unknown) => erreur);
+        // la version est déjà contrôlée : l'insertion attend l'issue de la première
+        await vi.waitFor(async () => {
+          expect(
+            await lignes(
+              `select pid from pg_stat_activity
+               where datname = current_database() and wait_event = 'transactionid'`,
+            ),
+          ).toHaveLength(1);
+        }, 10_000);
+      });
+
+      expect(await seconde).toMatchObject({ name: 'ErreurMetier', code: 'CONFLIT_VERSION' });
+    });
+
+    it.each([
+      ['', AUTRE_BIBLIOTHEQUE],
+      [', quelle que soit leur casse', AUTRE_BIBLIOTHEQUE.toUpperCase()],
+    ])('executerCompte prend ses verrous dans l’ordre des identifiants%s', async (_cas, autre) => {
       let ecriture: Promise<string> | undefined;
       await avecVerrou(VERROU_BIBLIOTHEQUE, [BIBLIOTHEQUE], async () => {
         ecriture = uow.executerCompte(
-          { auteurId: ALICE, bibliothequeIds: [AUTRE_BIBLIOTHEQUE, BIBLIOTHEQUE] },
+          { auteurId: ALICE, bibliothequeIds: [autre, BIBLIOTHEQUE] },
           async () => 'fait',
         );
         await enAttente(1);

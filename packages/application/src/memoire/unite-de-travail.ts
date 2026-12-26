@@ -82,7 +82,7 @@ export function creerUniteDeTravailMemoire(deps: Dependances): UniteDeTravail {
           vues: creerVuesMemoire(brouillon),
           comptes,
           definirResume: (resume) => {
-            operation.resume = resume;
+            operation.resume = copier(resume);
           },
         });
         operation.resultat = copier(resultat);
@@ -163,6 +163,7 @@ function journalEcrit(
       if (ailleurs || version !== versionAttendue) throw new ErreurMetier('CONFLIT_VERSION');
 
       for (const [rang, { type, donnees }] of ajouts.entries()) {
+        if (donnees === undefined) throw new Error(`événement sans données : ${type}`);
         const { id: operationId, auteurId, date } = operationEnCours();
         evenements.push({
           id: ids.nouveau(),

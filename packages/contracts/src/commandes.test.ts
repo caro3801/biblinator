@@ -87,6 +87,24 @@ describe('Commande', () => {
     expect(accepte(commande)).toBe(false);
   });
 
+  it('met tous les identifiants en minuscules, comme la base les rend', () => {
+    const commande = {
+      type: 'AjouterExemplaire',
+      operationId: '01900000-0000-7000-8000-00000000000a',
+      album: { albumId: '01900000-0000-7000-8000-00000000000b' },
+      proprietaires: ['01900000-0000-7000-8000-00000000000c'],
+      emplacementId: '01900000-0000-7000-8000-00000000000d',
+      dedicace: null,
+      remarque: null,
+      souhaitRecuId: '01900000-0000-7000-8000-00000000000e',
+    };
+    const enMajuscules = JSON.parse(
+      JSON.stringify(commande).replace(/0190[-0-9a-f]+/g, (id) => id.toUpperCase()),
+    );
+
+    expect(Commande.parse(enMajuscules)).toEqual(commande);
+  });
+
   it('refuse une commande sans operationId', () => {
     expect(Commande.safeParse({ type: 'RetirerExemplaire', cible }).success).toBe(false);
   });

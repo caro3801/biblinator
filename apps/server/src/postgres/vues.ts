@@ -8,7 +8,7 @@ import type {
   TypeOperation,
   Vues,
 } from '@bedenator/application';
-import { normaliser, sontSemblables, type Id } from '@bedenator/domain';
+import { normaliser, sontSemblables, type CleAlbum, type Id } from '@bedenator/domain';
 import type { ClientBase, QueryResultRow } from 'pg';
 import { enEvenement, type LigneEvenement } from './event-store.ts';
 
@@ -147,7 +147,7 @@ export function vuesPostgres(client: ClientBase): Vues {
 
     async albumsSemblables(b, cle) {
       // présélection large par ISBN ou titre ; la règle elle-même reste dans le domaine
-      const candidats = await lignes<AlbumLu & { serie: string | null }>(
+      const candidats = await lignes<CleAlbum & { id: Id; version: number }>(
         `select v_albums.id, v_albums.version, titre, tome, isbn, v_series.nom as serie
          from v_albums left join v_series on v_series.id = serie_id
          where v_albums.bibliotheque_id = $1 and (isbn = $2 or titre_normalise = $3)
