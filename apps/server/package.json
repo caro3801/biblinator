@@ -2,6 +2,9 @@
   "name": "@bedenator/server",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test:unit": "vitest run --root ../.. --project unit apps/server/src/ --passWithNoTests"
+  },
   "dependencies": {
     "@bedenator/application": "workspace:*",
     "@bedenator/contracts": "workspace:*",

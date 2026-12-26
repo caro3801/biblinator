@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
@@ -10,19 +10,33 @@ interface Resultat {
   summary: { violations: { rule: { name: string }; from: string; to: string }[] };
 }
 
-function analyser(dossier: string, chemins: string[]): Resultat {
-  const { stdout, stderr } = spawnSync(
-    join(racine, 'node_modules/.bin/depcruise'),
-    ['--config', join(racine, '.dependency-cruiser.cjs'), '--output-type', 'json', ...chemins],
-    { cwd: dossier, encoding: 'utf8' },
-  );
-  if (!stdout) throw new Error(stderr);
-  return JSON.parse(stdout) as Resultat;
+function analyser(dossier: string, chemins: string[]): Promise<Resultat> {
+  return new Promise((resoudre, rejeter) => {
+    execFile(
+      join(racine, 'node_modules/.bin/depcruise'),
+      ['--config', join(racine, '.dependency-cruiser.cjs'), '--output-type', 'json', ...chemins],
+      { cwd: dossier, maxBuffer: 64 * 1024 * 1024 },
+      (erreur, stdout, stderr) => {
+        if (stdout) resoudre(JSON.parse(stdout) as Resultat);
+        else rejeter(new Error(stderr, { cause: erreur }));
+      },
+    );
+  });
 }
 
 describe('architecture', () => {
+  let depot: Resultat;
+  let exemplesAnalyses: Resultat;
+  // les deux analyses en même temps : le démarrage de depcruise est le plus long
+  beforeAll(async () => {
+    [depot, exemplesAnalyses] = await Promise.all([
+      analyser(racine, ['packages', 'apps']),
+      analyser(exemples, ['packages', 'apps']),
+    ]);
+  });
+
   it('le dépôt ne viole aucune règle', () => {
-    const { modules, summary } = analyser(racine, ['packages', 'apps']);
+    const { modules, summary } = depot;
 
     expect(modules.map((module) => module.source)).toEqual(
       expect.arrayContaining([
@@ -36,11 +50,6 @@ describe('architecture', () => {
     expect(summary.violations).toEqual([]);
   });
 
-  let exemplesAnalyses: Resultat;
-  beforeAll(() => {
-    exemplesAnalyses = analyser(exemples, ['packages', 'apps']);
-  });
-
   const reglesEnfreintes = (fichier: string) => {
     expect(exemplesAnalyses.modules.map((module) => module.source)).toContain(fichier);
     return exemplesAnalyses.summary.violations
@@ -50,6 +59,7 @@ describe('architecture', () => {
 
   it.each([
     ['packages/domain/src/importe-pg.ts', 'domaine-sans-dependance'],
+    ['packages/domain/src/importe-pg.test.ts', 'domaine-sans-dependance'],
     ['packages/application/src/importe-serveur.ts', 'application-vers-domaine-et-contrats'],
     ['packages/application/src/importe-contrat.ts', 'application-contrats-en-types'],
     ['packages/contracts/src/importe-pg.ts', 'contrats-vers-zod-et-domaine'],

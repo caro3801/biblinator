@@ -17,6 +17,13 @@ describe('normaliserIsbn', () => {
     expect(normaliserIsbn('979-10-90636-07-1')).toBe('9791090636071');
   });
 
+  it.each([
+    ['insécables (U+2011)', '978\u20112\u20117560\u20110867\u20117'],
+    ['demi-cadratins (U+2013)', '978\u20132\u20137560\u20130867\u20137'],
+  ])('retire les tirets %s', (_nom, saisie) => {
+    expect(normaliserIsbn(saisie)).toBe('9782756008677');
+  });
+
   it('refuse une clé fausse', () => {
     expect(normaliserIsbn('2-205-04965-9')).toBeNull();
     expect(normaliserIsbn('2-8001-0009-X')).toBeNull();

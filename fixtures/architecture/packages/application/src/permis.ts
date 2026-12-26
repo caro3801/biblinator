@@ -1,3 +1,3 @@
-import type { Exemple } from '../../contracts/src/index.ts';
-import { exemple } from '../../domain/src/index.ts';
+import type { Exemple } from '@bedenator/contracts';
+import { exemple } from '@bedenator/domain';
 export const copie: Exemple = exemple;

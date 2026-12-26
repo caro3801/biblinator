@@ -8,7 +8,7 @@ export default defineConfig({
       {
         test: {
           name: 'unit',
-          include: ['architecture.test.ts', '{packages,apps}/*/src/**/*.test.ts'],
+          include: ['{architecture,eslint,paquets}.test.ts', '{packages,apps}/*/src/**/*.test.ts'],
           exclude: [...configDefaults.exclude, INTEGRATION],
           testTimeout: 30_000,
           hookTimeout: 30_000,

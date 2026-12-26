@@ -1,2 +1,2 @@
-import { exemple } from '../../contracts/src/index.ts';
+import { exemple } from '@bedenator/contracts';
 export const copie = exemple;

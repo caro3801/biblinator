@@ -13,7 +13,7 @@ function cle13(douzeChiffres: string): string {
 
 /** ISBN-13 sans tirets, ou `null` si la saisie n'est pas un ISBN à la clé juste. */
 export function normaliserIsbn(saisie: string): string | null {
-  const isbn = saisie.replace(/[\s-]/g, '').toUpperCase();
+  const isbn = saisie.replace(/[\s\p{Pd}]/gu, '').toUpperCase();
 
   if (/^\d{9}[\dX]$/.test(isbn)) {
     if (somme(isbn, (rang) => 10 - rang) % 11 !== 0) return null;

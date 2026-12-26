@@ -2,6 +2,9 @@
   "name": "@bedenator/web",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test:unit": "vitest run --root ../.. --project unit apps/web/src/ --passWithNoTests"
+  },
   "dependencies": {
     "@bedenator/contracts": "workspace:*",
     "@bedenator/domain": "workspace:*",
