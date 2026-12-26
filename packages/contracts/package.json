@@ -1,0 +1,15 @@
+{
+  "name": "@bedenator/contracts",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test:unit": "vitest run --root ../.. --project unit packages/contracts/src/ --passWithNoTests"
+  },
+  "dependencies": {
+    "@bedenator/domain": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

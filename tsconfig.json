@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "architecture.test.ts",
+    "eslint.test.ts",
+    "paquets.test.ts",
+    "vitest.config.ts",
+    "apps/web/vite.config.ts"
+  ]
+}

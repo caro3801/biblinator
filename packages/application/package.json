@@ -1,0 +1,16 @@
+{
+  "name": "@bedenator/application",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./test/*": "./src/test/*.ts"
+  },
+  "scripts": {
+    "test:unit": "vitest run --root ../.. --project unit packages/application/src/ --passWithNoTests"
+  },
+  "dependencies": {
+    "@bedenator/contracts": "workspace:*",
+    "@bedenator/domain": "workspace:*"
+  }
+}

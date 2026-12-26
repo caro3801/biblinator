@@ -1,0 +1,11 @@
+{
+  "name": "@bedenator/domain",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test:unit": "vitest run --root ../.. --project unit packages/domain/src/"
+  }
+}

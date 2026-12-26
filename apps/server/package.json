@@ -1,0 +1,19 @@
+{
+  "name": "@bedenator/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:unit": "vitest run --root ../.. --project unit apps/server/src/ --passWithNoTests"
+  },
+  "dependencies": {
+    "@bedenator/application": "workspace:*",
+    "@bedenator/contracts": "workspace:*",
+    "@bedenator/domain": "workspace:*",
+    "pg": "8.23.1",
+    "saxes": "6.0.0"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "12.2.4",
+    "@types/pg": "8.23.1"
+  }
+}

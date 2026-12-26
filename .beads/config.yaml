@@ -1,0 +1,6 @@
+dolt.local-only: true
+dolt.auto-push: false
+backup.enabled: false
+no-git-ops: true
+export.auto: true
+export.git-add: false

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+data/
+.env
+.superpowers/
+!.beads/
+.beads/*
+!.beads/issues.jsonl
+!.beads/config.yaml
+.beads.gate.lock
+# liens de paquets des exemples, comme ceux que pnpm pose dans le vrai depot
+!fixtures/architecture/packages/application/node_modules/
