@@ -8,6 +8,7 @@
   "dependencies": {
     "@bedenator/application": "workspace:*",
     "@bedenator/contracts": "workspace:*",
-    "@bedenator/domain": "workspace:*"
+    "@bedenator/domain": "workspace:*",
+    "saxes": "6.0.0"
   }
 }
