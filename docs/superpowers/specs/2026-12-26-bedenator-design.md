@@ -222,24 +222,32 @@ Onglet Tomes manquants (14 lignes) : Vérifié, Série, Tome(s) manquant(s), Tit
 
 Connexion · Collection · Fiche album · Ajout · Séries et manquants · Souhaits · Historique · Import/export · Bibliothèque (membres, invitations, emplacements).
 
-```
-Collection                    [Rechercher…]            [+ Ajouter]
-[Toutes] [Les miennes] [Les autres] [En commun] [À attribuer] [✍]
-Série ▾   Emplacement ▾   Éditeur ▾
+**Style retenu : le tableau des séries.** **[Décidé]** Une ligne par série, une case par tome : on voit d'un coup d'œil ce qu'on a, à qui c'est et ce qui manque.
 
-☐ Blacksad  T1  Quelque part entre les ombres
-     la maîtrise d'ouvrage    Étagère claire   ✍ Guarnido
-     Alice       Carton
-☐ Okko  T4  Le Cycle de la terre II
-     à attribuer    Bibliothèque bois - milieu
-
-2 sélectionnés : [Propriétaire] [Emplacement] [Dédicace]
 ```
+Collection            [Série, titre, auteur ou ISBN]          [Ajouter]
+[Toutes] [Les miennes] [Les autres] [En commun] [À attribuer] [Dédicacées]
+
+Okko          Hub          [1][2][3][4•] 5  6 [7][8][9][10]   Étagère 2
+Aâma          F. Peeters   [1][2][3] 4                        Étagère 2
+L'Âge d'eau   B. Flao      (1) [2]                            À ranger
+
+[n] possédé, couleur du propriétaire   • dédicacé   n manquant   (n) commandé
+```
+
+Détails : **[Choix]**
+
+- Fond clair, bleu nuit dominant, police Schibsted Grotesk servie par le site lui-même. Menu à gauche sur ordinateur, en bas de l'écran sur téléphone.
+- Chaque membre a sa couleur **et** un motif (case pleine, contour…), pour ne jamais dépendre de la couleur seule. Une case partagée montre les deux motifs ; à partir de trois propriétaires, elle affiche leur nombre. « À attribuer » a son propre motif neutre.
+- La couleur des boutons d'action n'est celle d'aucun membre (la maquette utilisait le même orange pour les deux).
+- Un album en double affiche « ×2 » ; toucher une case ouvre la fiche avec ses exemplaires.
+- Les albums hors série, nombreux dans la collection, sont regroupés dans une liste compacte par titre, à la suite des séries.
+- Une case à cocher par ligne sélectionne toute la série pour l'attribution en lot ; on peut aussi sélectionner des cases une à une.
 
 - La recherche porte sur série, titre, auteurs et ISBN, sans tenir compte des accents ni des majuscules.
 - La sélection peut couvrir toute une série ou tout un emplacement, pour attribuer en lot.
 - Conçu d'abord pour un écran de 360 px. Utilisable au clavier, contrastes WCAG AA.
-- L'apparence (couleurs, typographie) reste à définir avec la maîtrise d'ouvrage, sur maquettes, avant de construire les écrans.
+- Les autres écrans reprennent ce style. La fiche album et l'aperçu d'import, les plus chargés, sont montrés à la maîtrise d'ouvrage en maquette avant d'être construits. **[Choix]**
 
 ## 12. Exploitation
 
