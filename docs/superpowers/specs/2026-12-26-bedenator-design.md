@@ -73,7 +73,7 @@ Ce qui distingue le projet : la bibliothèque est **commune à plusieurs personn
 ### Vocabulaire
 
 - **Bibliothèque** : l'espace partagé. Au lot 1, il n'y en a qu'une, créée à l'installation, et les invités ne font que la consulter. Plus tard, ils pourront créer la leur, puis échanger entre bibliothèques. **[Décidé]**
-- **Série** : nom, et option « je complète cette série ».
+- **Série** : nom, et option « Signaler les tomes manquants » (série suivie, dite aussi « à compléter ») **[Décidé]**.
 - **Album** : une œuvre publiée. Titre, série facultative, libellé de tome, auteurs, éditeur, ISBN facultatif.
 - **Exemplaire** : un objet physique. Album, propriétaires, emplacement, dédicace, remarque.
 - **Souhait** : un album voulu, au statut « à acheter » ou « commandé ».
@@ -89,7 +89,7 @@ Ce qui distingue le projet : la bibliothèque est **commune à plusieurs personn
 6. Les emplacements sont une liste propre à la bibliothèque, modifiable. Renommer un emplacement s'applique à tous ses exemplaires. Un emplacement contenant des exemplaires actifs ne peut pas être retiré : le site propose de les déplacer d'abord. Un exemplaire rétabli dont l'emplacement n'existe plus revient « à ranger ».
 7. Retirer un exemplaire l'archive : l'historique dit qui l'a retiré, et on peut le rétablir depuis cet historique.
 8. « Reçu » sur un souhait commandé ou à acheter crée l'exemplaire et clôt le souhait, en une seule action. Si un exemplaire d'un album souhaité est ajouté par une autre voie, le site propose dans le même geste de marquer le souhait reçu.
-9. Les manquants ne sont suivis que pour les séries « à compléter ». Ils sont **saisis par les membres** (tome ou libellé ouvert, titre, fiabilité, vérifié ou non, remarque), car aucune source libre fiable ne donne la liste complète d'une série. Le site signale aussi les trous évidents : tomes 4 et 7 possédés, donc 5 et 6 manquants. **[Choix]**
+9. Les manquants ne sont suivis que pour les séries « à compléter ». Pour les autres, ils sont masqués, y compris ceux saisis par les membres, mais pas effacés : ils reviennent si on réactive le suivi. Ils sont **saisis par les membres** (tome ou libellé ouvert, titre, fiabilité, vérifié ou non, remarque), car aucune source libre fiable ne donne la liste complète d'une série. Le site signale aussi les trous évidents : tomes 4 et 7 possédés, donc 5 et 6 manquants. **[Choix]**
 10. Un manquant portant sur un tome précis peut être transformé en souhait en un geste. Il reste dans les manquants, marqué « souhaité » ou « commandé », et redevient simple manquant si le souhait est abandonné. Pour un libellé ouvert (« 2 et + », « Suite »), le site demande d'abord le tome : celui-ci devient un manquant à part, qui porte le statut du souhait, et le libellé ouvert reste inchangé. **[Choix]**
 11. Un manquant disparaît de la liste dès qu'un exemplaire de ce tome entre dans la collection, quelle que soit la façon de l'ajouter. Si l'exemplaire est retiré, il réapparaît. Un manquant lié à un souhait est satisfait par un exemplaire de l'album souhaité ; sinon, par la série et le tome. Si les titres diffèrent, il reste affiché et un membre peut le retirer. Un trou détecté à tort peut être ignoré. **[Choix]**
 12. Un souhait porte sur un album, créé au besoin sans exemplaire. La collection ne montre que les albums ayant au moins un exemplaire actif ; les autres n'apparaissent que dans les souhaits, et l'API ne les donne jamais à un invité. La détection de doublons les prend en compte. **[Choix]**
@@ -249,7 +249,7 @@ Détails : **[Choix]**
 - La recherche porte sur série, titre, auteurs et ISBN, sans tenir compte des accents ni des majuscules.
 - La sélection peut couvrir toute une série ou tout un emplacement, pour attribuer en lot.
 - Conçu d'abord pour un écran de 360 px. Utilisable au clavier, contrastes WCAG AA.
-- Les autres écrans reprennent ce style. La fiche album et l'aperçu d'import, les plus chargés, sont montrés à la maîtrise d'ouvrage en maquette avant d'être construits. **[Choix]**
+- Tous les écrans suivent le design system décrit dans `docs/design-system/README.md`, qui fixe aussi la fiche d'une BD et l'aperçu d'import. La maîtrise d'ouvrage a approuvé les trois le 2026-12-26. **[Décidé]**
 
 ### Principes d'interface
 
