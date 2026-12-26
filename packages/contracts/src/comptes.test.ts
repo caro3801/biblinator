@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Identifiants, NouveauCompte, Reinitialisation } from './comptes.ts';
 
-const compte = { email: 'lea@exemple.fr', nom: 'Léa', motDePasse: 'douze lettre' };
+const compte = { email: 'alice@exemple.fr', nom: 'Alice', motDePasse: 'douze lettre' };
 
 describe('comptes', () => {
   it('un nouveau mot de passe a au moins 12 caractères', () => {
@@ -17,12 +17,12 @@ describe('comptes', () => {
 
   it('l’e-mail et le nom perdent leurs espaces autour, le mot de passe garde les siens', () => {
     expect(
-      NouveauCompte.parse({ email: ' lea@exemple.fr ', nom: ' Léa ', motDePasse: ' douze lettre ' }),
-    ).toEqual({ email: 'lea@exemple.fr', nom: 'Léa', motDePasse: ' douze lettre ' });
+      NouveauCompte.parse({ email: ' alice@exemple.fr ', nom: ' Alice ', motDePasse: ' douze lettre ' }),
+    ).toEqual({ email: 'alice@exemple.fr', nom: 'Alice', motDePasse: ' douze lettre ' });
   });
 
   it('refuse un nom vide et un e-mail mal formé', () => {
     expect(NouveauCompte.safeParse({ ...compte, nom: '  ' }).success).toBe(false);
-    expect(NouveauCompte.safeParse({ ...compte, email: 'lea@' }).success).toBe(false);
+    expect(NouveauCompte.safeParse({ ...compte, email: 'alice@' }).success).toBe(false);
   });
 });

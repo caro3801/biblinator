@@ -5,7 +5,7 @@ import { createMemoryHistory } from 'vue-router';
 import { api } from './api/client.ts';
 import { creerRouteur } from './routeur.ts';
 import { ouvrir, stabiliser } from './test/app.ts';
-import { B1, B2, LEA, moi, SANS_SESSION, simulerServeur } from './test/serveur.ts';
+import { B1, B2, ALICE, moi, SANS_SESSION, simulerServeur } from './test/serveur.ts';
 
 const menu = (app: Awaited<ReturnType<typeof ouvrir>>['app']) =>
   app.findAll('nav a').map((lien) => lien.text());
@@ -50,7 +50,7 @@ describe('démarrage', () => {
   });
 
   it('sans bibliothèque, dit quoi faire', async () => {
-    simulerServeur(() => [200, { compte: LEA, bibliotheques: [] }]);
+    simulerServeur(() => [200, { compte: ALICE, bibliotheques: [] }]);
     const { app } = await ouvrir('/');
     expect(app.get('main').text()).toContain('Demandez une invitation');
   });
@@ -113,7 +113,7 @@ describe('session expirée', () => {
           return [401, { code: 'IDENTIFIANTS_INVALIDES', message: 'Mot de passe faux.' }];
         }
         etat.connecte = true;
-        return [200, { compte: LEA, avis: [] }];
+        return [200, { compte: ALICE, avis: [] }];
       }
       return etat.connecte ? [200, { mot: 'reçu' }] : SANS_SESSION;
     });
@@ -130,7 +130,7 @@ describe('session expirée', () => {
 
     expect(app.get('dialog').text()).toContain('Votre session a expiré');
     expect(app.get('#saisie').element).toBe(saisie.element);
-    expect(champ('E-mail').element.value).toBe(LEA.email);
+    expect(champ('E-mail').element.value).toBe(ALICE.email);
     expect(champ('E-mail').attributes()).toHaveProperty('readonly');
 
     await champ('Mot de passe').setValue('un mauvais');

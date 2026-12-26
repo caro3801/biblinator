@@ -7,7 +7,7 @@ it('charger et vérifier un contrat ne fabrique aucun code, que la CSP du site r
   vi.stubGlobal('Function', fabrique);
 
   const { Identifiants } = await import('./index.ts');
-  Identifiants.parse({ email: 'lea@exemple.fr', motDePasse: 'x' });
+  Identifiants.parse({ email: 'alice@exemple.fr', motDePasse: 'x' });
 
   expect(fabrique).not.toHaveBeenCalled();
 });

@@ -34,15 +34,15 @@ afterEach(() => vi.unstubAllGlobals());
 export const B1 = '01900000-0000-7000-8000-0000000000b1';
 export const B2 = '01900000-0000-7000-8000-0000000000b2';
 
-export const LEA: Compte = {
+export const ALICE: Compte = {
   id: '01900000-0000-7000-8000-0000000000c1',
-  email: 'lea@exemple.fr',
-  nom: 'Léa',
+  email: 'alice@exemple.fr',
+  nom: 'Alice',
   admin: false,
 };
 
 export const moi = (role: 'membre' | 'invite' = 'membre'): Moi => ({
-  compte: LEA,
+  compte: ALICE,
   bibliotheques: [{ id: B1, nom: 'Maison', role }],
 });
 

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 import { ouvrir, stabiliser } from '../test/app.ts';
-import { type Appel, B1, B2, LEA, moi, SANS_SESSION, simulerServeur } from '../test/serveur.ts';
+import { type Appel, B1, B2, ALICE, moi, SANS_SESSION, simulerServeur } from '../test/serveur.ts';
 
 const MOT_DE_PASSE = 'douze lettres';
 
@@ -17,7 +17,7 @@ function serveur(
     if (reponse) return reponse;
     if (appel.chemin === '/api/session') {
       session = true;
-      return [200, { compte: LEA, avis }];
+      return [200, { compte: ALICE, avis }];
     }
     if (appel.chemin === '/api/moi') return session ? [200, moi()] : SANS_SESSION;
     return [404, { code: 'INTROUVABLE', message: 'Introuvable.' }];
@@ -34,7 +34,7 @@ describe('Connexion', () => {
     expect(app.get('h1').text()).toBe('Se connecter');
     expect(app.find('dialog').exists()).toBe(false);
     expect(app.find('nav').exists()).toBe(false);
-    await champ('E-mail').setValue(LEA.email);
+    await champ('E-mail').setValue(ALICE.email);
     await champ('Mot de passe').setValue(MOT_DE_PASSE);
     await app.get('form').trigger('submit');
     await stabiliser();
@@ -42,7 +42,7 @@ describe('Connexion', () => {
     expect(appels).toContainEqual({
       methode: 'POST',
       chemin: '/api/session',
-      corps: { email: LEA.email, motDePasse: MOT_DE_PASSE },
+      corps: { email: ALICE.email, motDePasse: MOT_DE_PASSE },
     });
     expect(routeur.currentRoute.value.fullPath).toBe(`/b/${B1}/souhaits`);
   });
@@ -54,14 +54,14 @@ describe('Connexion', () => {
         : undefined,
     );
     const { app, champ } = await ouvrir('/connexion');
-    await champ('E-mail').setValue(LEA.email);
+    await champ('E-mail').setValue(ALICE.email);
     await champ('Mot de passe').setValue('faux');
     await app.get('form').trigger('submit');
     await stabiliser();
 
     expect(app.get('[role=alert]').text()).toContain('E-mail ou mot de passe faux.');
     expect(app.find('dialog').exists()).toBe(false);
-    expect(champ('E-mail').element.value).toBe(LEA.email);
+    expect(champ('E-mail').element.value).toBe(ALICE.email);
   });
 
   it('formulaire incomplet : rien n’est envoyé, le focus va au premier champ à corriger', async () => {
@@ -79,7 +79,7 @@ describe('Connexion', () => {
   it('un retour vers un autre site est ignoré', async () => {
     serveur();
     const { app, champ, routeur } = await ouvrir('/connexion?retour=https://ailleurs.exemple');
-    await champ('E-mail').setValue(LEA.email);
+    await champ('E-mail').setValue(ALICE.email);
     await champ('Mot de passe').setValue(MOT_DE_PASSE);
     await app.get('form').trigger('submit');
     await stabiliser();
@@ -89,7 +89,7 @@ describe('Connexion', () => {
   it('un mot de passe réinitialisé est signalé, jusqu’à ce qu’on masque le message', async () => {
     serveur(undefined, { avis: ['mot_de_passe_reinitialise'] });
     const { app, bouton, champ } = await ouvrir('/connexion');
-    await champ('E-mail').setValue(LEA.email);
+    await champ('E-mail').setValue(ALICE.email);
     await champ('Mot de passe').setValue(MOT_DE_PASSE);
     await app.get('form').trigger('submit');
     await stabiliser();
@@ -117,8 +117,8 @@ describe('Invitation', () => {
 
     expect(app.get('h1').text()).toBe('Rejoindre « Chez Bob »');
     expect(app.text()).toContain('Vous pourrez voir les BD, sans les modifier.');
-    await champ('Nom').setValue('Léa');
-    await champ('E-mail').setValue(LEA.email);
+    await champ('Nom').setValue('Alice');
+    await champ('E-mail').setValue(ALICE.email);
     await champ('Mot de passe').setValue(MOT_DE_PASSE);
     await app.get('form').trigger('submit');
     await stabiliser();
@@ -126,7 +126,7 @@ describe('Invitation', () => {
     expect(appels).toContainEqual({
       methode: 'POST',
       chemin: INVITATION,
-      corps: { email: LEA.email, nom: 'Léa', motDePasse: MOT_DE_PASSE },
+      corps: { email: ALICE.email, nom: 'Alice', motDePasse: MOT_DE_PASSE },
     });
     expect(routeur.currentRoute.value.fullPath).toBe(`/b/${B1}/collection`);
   });
@@ -135,7 +135,7 @@ describe('Invitation', () => {
     const appels = serveur(invitation());
     const { app, champ } = await ouvrir('/invitation/jeton-1');
 
-    await champ('E-mail').setValue('lea@');
+    await champ('E-mail').setValue('alice@');
     expect(app.text()).not.toContain('Erreur');
     await champ('E-mail').trigger('blur');
     expect(app.text()).toContain('Erreur : cet e-mail est incomplet');
@@ -154,8 +154,8 @@ describe('Invitation', () => {
       appel.chemin === '/api/session' && coupe ? 'coupure' : invitation()(appel),
     );
     const { app, champ, routeur } = await ouvrir('/invitation/jeton-1');
-    await champ('Nom').setValue('Léa');
-    await champ('E-mail').setValue(LEA.email);
+    await champ('Nom').setValue('Alice');
+    await champ('E-mail').setValue(ALICE.email);
     await champ('Mot de passe').setValue(MOT_DE_PASSE);
     await app.get('form').trigger('submit');
     await stabiliser();
@@ -184,7 +184,7 @@ describe('Invitation', () => {
     );
     const { app, bouton, routeur } = await ouvrir('/invitation/jeton-1');
 
-    expect(app.text()).toContain(`Vous êtes connecté avec ${LEA.email}.`);
+    expect(app.text()).toContain(`Vous êtes connecté avec ${ALICE.email}.`);
     expect(app.find('form').exists()).toBe(false);
     await bouton('Rejoindre la bibliothèque').trigger('click');
     await stabiliser();
@@ -202,7 +202,7 @@ describe('Invitation', () => {
     expect(app.get('h1').text()).toBe('Se connecter');
 
     const champs = app.findAll<HTMLInputElement>('input.champ-saisie');
-    await champs[0]!.setValue(LEA.email);
+    await champs[0]!.setValue(ALICE.email);
     await champs[1]!.setValue(MOT_DE_PASSE);
     await app.get('form').trigger('submit');
     await stabiliser();
