@@ -1,6 +1,6 @@
 # Bédénator : conception
 
-Date : 2026-12-26. Statut : à approuver.
+Date : 2026-12-26. Statut : approuvé par la maîtrise d'ouvrage le 2026-12-26.
 
 Ce document décrit l'ensemble du projet et détaille le lot 1 (le socle). Les lots 2 à 5 auront chacun leur propre conception courte.
 
