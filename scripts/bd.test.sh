@@ -28,6 +28,9 @@ git check-ignore -q .beads/embeddeddolt/x || ko 'base suivie par git'
 # aucune adresse e-mail personnelle dans l'export
 [ -s .beads/issues.jsonl ] || ko 'export absent'
 if grep -oE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+' .beads/issues.jsonl | grep -qvx 'bedenator@localhost'; then ko "adresse e-mail dans l'export"; fi
+# ni nom de personne : le dépôt est public
+scripts/bd export -o .beads/issues.jsonl >/dev/null || ko 'bd export'
+if grep -oE '"(created_by|assignee|owner|author|actor)":"[^"]*"' .beads/issues.jsonl | grep -qvE ':"(bedenator|bedenator@localhost|)"$'; then ko "nom dans l'export"; fi
 # 4. beads répond et ne connaît aucun dépôt distant
 scripts/bd list >/dev/null || ko 'bd list'
 distant=$(scripts/bd config get sync.remote) || ko 'bd config get'

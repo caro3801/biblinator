@@ -2,6 +2,12 @@
 # Seule façon d'appeler beads : bd s'exécute sans aucun accès réseau.
 set -euo pipefail
 export BD_DISABLE_METRICS=1 DO_NOT_TRACK=1 BD_DOLT_LOCAL_ONLY=1
+export GIT_AUTHOR_NAME=bedenator GIT_COMMITTER_NAME=bedenator BD_ACTOR=bedenator BEADS_ACTOR=bedenator
 export GIT_AUTHOR_EMAIL=bedenator@localhost GIT_COMMITTER_EMAIL=bedenator@localhost
 unset GITHUB_TOKEN ANTHROPIC_API_KEY LINEAR_API_KEY JIRA_API_TOKEN
-exec unshare -rn -- "${BD_BIN:-$HOME/.local/bin/bd}" "$@"
+code=0
+unshare -rn -- "${BD_BIN:-$HOME/.local/bin/bd}" "$@" || code=$?
+# La base garde le nom de qui a créé une tâche ; l'export versionné, lui, est public.
+taches="$(dirname "$0")/../.beads/issues.jsonl"
+if [ -f "$taches" ]; then sed -i 's/"created_by":"[^"]*"/"created_by":"bedenator"/g' "$taches"; fi
+exit "$code"
