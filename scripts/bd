@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Seule façon d'appeler beads : bd s'exécute sans aucun accès réseau.
+set -euo pipefail
+export BD_DISABLE_METRICS=1 DO_NOT_TRACK=1 BD_DOLT_LOCAL_ONLY=1
+export GIT_AUTHOR_EMAIL=bedenator@localhost GIT_COMMITTER_EMAIL=bedenator@localhost
+unset GITHUB_TOKEN ANTHROPIC_API_KEY LINEAR_API_KEY JIRA_API_TOKEN
+exec unshare -rn -- "${BD_BIN:-$HOME/.local/bin/bd}" "$@"

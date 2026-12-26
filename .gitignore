@@ -1,0 +1,10 @@
+node_modules/
+dist/
+data/
+.env
+.superpowers/
+!.beads/
+.beads/*
+!.beads/issues.jsonl
+!.beads/config.yaml
+.beads.gate.lock
