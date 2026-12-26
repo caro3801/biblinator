@@ -84,6 +84,7 @@ describe('architecture', () => {
   it.each([
     ['packages/domain/src/importe-pg.ts', 'domaine-sans-dependance'],
     ['packages/domain/src/importe-pg.test.ts', 'domaine-sans-dependance'],
+    ['packages/domain/src/test/importe-pg.ts', 'domaine-sans-dependance'],
     ['packages/application/src/importe-serveur.ts', 'application-vers-domaine-et-contrats'],
     ['packages/application/src/importe-contrat.ts', 'application-contrats-en-types'],
     ['packages/contracts/src/importe-pg.ts', 'contrats-vers-zod-et-domaine'],
@@ -99,6 +100,7 @@ describe('architecture', () => {
     'packages/domain/src/permis.test.ts',
     // les aides de `src/test/` sont du code de test
     'packages/domain/src/test/aide.ts',
+    'packages/application/src/test/aide.ts',
     'packages/application/src/permis.ts',
     'packages/application/src/permis.test.ts',
     'packages/contracts/src/permis.ts',

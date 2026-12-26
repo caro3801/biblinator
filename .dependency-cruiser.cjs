@@ -18,7 +18,7 @@ const seulement = (name, dossier, permis) => [
   {
     name,
     severity: 'error',
-    from: { path: `^${dossier}/.*${TEST}` },
+    from: { path: `^${dossier}/(.*\\.test\\.ts$|src/test/)` },
     to: { pathNot: [...permis, VITEST] },
   },
 ];
