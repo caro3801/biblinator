@@ -58,7 +58,7 @@ function estSatisfaite(
   if (lies.length > 0) {
     return possedes.some((album) => lies.some((souhait) => souhait.albumId === album.albumId));
   }
-  if (estOuvert(note.tome)) return false;
+  if (estTomeOuvert(note.tome)) return false;
 
   return possedes.some(
     (album) =>
@@ -69,7 +69,7 @@ function estSatisfaite(
 }
 
 /** « 2 et + », « Suite » : on ne sait pas quels tomes sont attendus. */
-function estOuvert(tome: Tome): boolean {
+export function estTomeOuvert(tome: Tome): boolean {
   return tome.numero === null && /(\+|\bsuite)$/.test(normaliser(tome.libelle));
 }
 
