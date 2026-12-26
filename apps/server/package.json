@@ -8,6 +8,11 @@
   "dependencies": {
     "@bedenator/application": "workspace:*",
     "@bedenator/contracts": "workspace:*",
-    "@bedenator/domain": "workspace:*"
+    "@bedenator/domain": "workspace:*",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "12.2.4",
+    "@types/pg": "8.23.1"
   }
 }
