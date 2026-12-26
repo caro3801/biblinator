@@ -6,6 +6,9 @@ import {
 } from './bibliotheque.ts';
 import { scenarios } from './test/scenario.ts';
 
+// fourni par Node, mais absent des types de `domain`, qui n’en charge aucun
+declare function structuredClone<T>(valeur: T): T;
+
 const etantDonne = scenarios(bibliotheque);
 
 const MAINTENANT = '2026-12-26T10:00:00.000Z';
@@ -352,8 +355,18 @@ describe('evoluer', () => {
   ])('ne modifie pas l’état reçu : %s', (_, evt) => {
     const recu = appliquer(garni);
 
+    // instantané indépendant : rejouer les événements partagerait les Map et Set de `initial`
+    const avant = structuredClone(recu);
+
     bibliotheque.evoluer(recu, evt);
 
-    expect(recu).toEqual(appliquer(garni));
+    expect(recu).toEqual(avant);
+    expect(bibliotheque.initial).toEqual({
+      existe: false,
+      roles: new Map(),
+      invitations: new Map(),
+      emplacements: new Map(),
+      identifiants: new Set(),
+    });
   });
 });
