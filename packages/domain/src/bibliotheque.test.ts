@@ -89,6 +89,16 @@ describe('bibliothèque inexistante', () => {
 });
 
 describe('Inviter', () => {
+  it.each([
+    ['en attente', [invite('i1')]],
+    ['révoquée', [invite('i1'), revoquee('i1')]],
+    ['acceptée', [invite('i1'), arrive('bob', 'membre', 'i1')]],
+  ])('refuse l’identifiant d’une invitation %s', (_, passe) => {
+    etantDonne([...fondee, ...passe])
+      .quand({ type: 'Inviter', invitationId: 'i1', role: 'membre', maintenant: MAINTENANT })
+      .alors('INTERDIT');
+  });
+
   it('fixe l’expiration à 7 jours', () => {
     etantDonne(fondee)
       .quand({ type: 'Inviter', invitationId: 'i1', role: 'invite', maintenant: MAINTENANT })
@@ -137,6 +147,24 @@ describe('AccepterInvitation', () => {
     etantDonne([...fondee, invite('i1')])
       .quand(accepter('bob', '2027-01-02T10:00:01.000Z'))
       .alors('INVITATION_INVALIDE');
+  });
+
+  it.each(['', 'demain', '2027-13-01T10:00:00.000Z'])(
+    'refuse une acceptation à la date illisible « %s »',
+    (maintenant) => {
+      etantDonne([...fondee, invite('i1')])
+        .quand(accepter('bob', maintenant))
+        .alors('INVITATION_INVALIDE');
+    },
+  );
+
+  it('refuse une invitation à l’échéance illisible', () => {
+    const illisible: EvenementBibliotheque = {
+      type: 'MembreInvite',
+      donnees: { invitationId: 'i1', role: 'membre', expireLe: 'bientôt' },
+    };
+
+    etantDonne([...fondee, illisible]).quand(accepter('bob')).alors('INVITATION_INVALIDE');
   });
 
   it.each([
@@ -224,6 +252,15 @@ describe('AjouterEmplacement', () => {
       .alors('EMPLACEMENT_EXISTE');
   });
 
+  it.each([
+    ['présent', [ajoute('e1', 'Salon')]],
+    ['retiré', [ajoute('e1', 'Salon'), retire('e1')]],
+  ])('refuse l’identifiant d’un emplacement %s', (_, passe) => {
+    etantDonne([...fondee, ...passe])
+      .quand({ type: 'AjouterEmplacement', emplacementId: 'e1', nom: 'Grenier' })
+      .alors('INTERDIT');
+  });
+
   it('refuse un nom vide', () => {
     etantDonne(fondee)
       .quand({ type: 'AjouterEmplacement', emplacementId: 'e1', nom: '   ' })
@@ -297,17 +334,26 @@ describe('RetirerEmplacement', () => {
 });
 
 describe('evoluer', () => {
-  it('ne modifie pas l’état reçu', () => {
-    [...fondee, invite('i1'), ajoute('e1', 'Salon')].reduce(
-      (etat, evt) => bibliotheque.evoluer(etat, evt),
-      bibliotheque.initial,
-    );
+  const appliquer = (evenements: EvenementBibliotheque[]) =>
+    evenements.reduce((etat, evt) => bibliotheque.evoluer(etat, evt), bibliotheque.initial);
+  const garni = [...fondee, arrive('bob'), invite('i1'), ajoute('e1', 'Salon')];
 
-    expect(bibliotheque.initial).toEqual({
-      existe: false,
-      roles: new Map(),
-      invitations: new Map(),
-      emplacements: new Map(),
-    });
+  it.each([
+    ['BibliothequeCreee', creee],
+    ['MembreInvite', invite('i2')],
+    ['InvitationRevoquee', revoquee('i1')],
+    ['MembreArrive', arrive('cleo')],
+    ['MembreArrive qui consomme une invitation', arrive('cleo', 'membre', 'i1')],
+    ['RoleChange', roleChange('bob', 'invite')],
+    ['MembreParti', parti('bob')],
+    ['EmplacementAjoute', ajoute('e2', 'Grenier')],
+    ['EmplacementRenomme', renomme('e1', 'Bureau')],
+    ['EmplacementRetire', retire('e1')],
+  ])('ne modifie pas l’état reçu : %s', (_, evt) => {
+    const recu = appliquer(garni);
+
+    bibliotheque.evoluer(recu, evt);
+
+    expect(recu).toEqual(appliquer(garni));
   });
 });

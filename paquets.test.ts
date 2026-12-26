@@ -1,40 +1,34 @@
 import { execFile } from 'node:child_process';
-import { globSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { globSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { promisify } from 'node:util';
-import { afterAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 const racine = import.meta.dirname;
 const executer = promisify(execFile);
-// le rapport JSON de Vitest va dans un fichier, pas sur la sortie standard
-const rapports = mkdtempSync(join(tmpdir(), 'bedenator-paquets-'));
-
-interface Rapport {
-  testResults: { name: string }[];
-}
 
 describe('test:unit d’un paquet', () => {
-  afterAll(() => rmSync(rapports, { recursive: true, force: true }));
-
   it.concurrent.each(globSync('{packages,apps}/*', { cwd: racine }))(
     '%s lance ses tests et eux seuls',
     async (dossier) => {
       const manifeste = readFileSync(join(racine, dossier, 'package.json'), 'utf8');
-      const { name } = JSON.parse(manifeste) as { name: string };
-      const rapport = join(rapports, `${dossier.replace('/', '-')}.json`);
-      await executer(
-        'corepack',
-        ['pnpm', '--filter', name, 'test:unit', '--reporter=json', `--outputFile=${rapport}`],
-        { cwd: racine },
+      const { scripts } = JSON.parse(manifeste) as { scripts: Record<string, string> };
+      // aucun autre caractère du shell : les arguments sont repris tels quels
+      const commande = /^vitest run ([\w./ -]+)$/.exec(scripts['test:unit'] ?? '');
+      expect(commande, 'le script doit être un simple `vitest run …`').not.toBeNull();
+      // `list` choisit les mêmes fichiers que `run`, sans les exécuter
+      const { stdout } = await executer(
+        join(racine, 'node_modules/.bin/vitest'),
+        ['list', ...commande![1]!.split(' '), '--filesOnly', '--json'],
+        { cwd: join(racine, dossier) },
       );
-      const { testResults } = JSON.parse(readFileSync(rapport, 'utf8')) as Rapport;
+      const fichiers = JSON.parse(stdout) as { file: string }[];
 
       const attendus = globSync(`${dossier}/src/**/*.test.ts`, {
         cwd: racine,
         exclude: ['**/*.integration.test.ts'],
       });
-      expect(testResults.map((resultat) => relative(racine, resultat.name)).sort()).toEqual(
+      expect(fichiers.map(({ file }) => relative(racine, file)).sort()).toEqual(
         attendus.sort(),
       );
     },

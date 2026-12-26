@@ -28,6 +28,8 @@ export interface EtatBibliotheque {
   roles: Map<Id, Role>;
   invitations: Map<Id, { role: Role; expireLe: string }>;
   emplacements: Map<Id, string>;
+  /** Invitations et emplacements, même disparus : un ancien lien ne doit pas redevenir valable. */
+  identifiants: Set<Id>;
 }
 
 const DUREE_INVITATION_MS = 7 * 24 * 60 * 60 * 1000;
@@ -39,7 +41,7 @@ function evoluer(etat: EtatBibliotheque, evt: EvenementBibliotheque): EtatBiblio
     case 'MembreInvite': {
       const { invitationId, role, expireLe } = evt.donnees;
       const invitations = new Map(etat.invitations).set(invitationId, { role, expireLe });
-      return { ...etat, invitations };
+      return { ...etat, invitations, identifiants: avec(etat.identifiants, invitationId) };
     }
     case 'InvitationRevoquee':
       return { ...etat, invitations: sans(etat.invitations, evt.donnees.invitationId) };
@@ -60,7 +62,8 @@ function evoluer(etat: EtatBibliotheque, evt: EvenementBibliotheque): EtatBiblio
     case 'EmplacementAjoute':
     case 'EmplacementRenomme': {
       const { emplacementId, nom } = evt.donnees;
-      return { ...etat, emplacements: new Map(etat.emplacements).set(emplacementId, nom) };
+      const emplacements = new Map(etat.emplacements).set(emplacementId, nom);
+      return { ...etat, emplacements, identifiants: avec(etat.identifiants, emplacementId) };
     }
     case 'EmplacementRetire':
       return { ...etat, emplacements: sans(etat.emplacements, evt.donnees.emplacementId) };
@@ -83,6 +86,7 @@ function decider(etat: EtatBibliotheque, cmd: CommandeBibliotheque): EvenementBi
   switch (cmd.type) {
     case 'Inviter': {
       const { invitationId, role, maintenant } = cmd;
+      refuserIdentifiantUtilise(etat, invitationId);
       const expireLe = new Date(Date.parse(maintenant) + DUREE_INVITATION_MS).toISOString();
       return [{ type: 'MembreInvite', donnees: { invitationId, role, expireLe } }];
     }
@@ -94,7 +98,8 @@ function decider(etat: EtatBibliotheque, cmd: CommandeBibliotheque): EvenementBi
     case 'AccepterInvitation': {
       const { invitationId, compteId, maintenant } = cmd;
       const invitation = etat.invitations.get(invitationId);
-      if (!invitation || Date.parse(maintenant) > Date.parse(invitation.expireLe)) {
+      // comparaison niée : une date illisible donne NaN, qui n'est avant aucune échéance
+      if (!invitation || !(Date.parse(maintenant) <= Date.parse(invitation.expireLe))) {
         throw new ErreurMetier('INVITATION_INVALIDE');
       }
       if (etat.roles.has(compteId)) throw new ErreurMetier('DEJA_MEMBRE');
@@ -114,6 +119,7 @@ function decider(etat: EtatBibliotheque, cmd: CommandeBibliotheque): EvenementBi
     }
     case 'AjouterEmplacement': {
       const { emplacementId } = cmd;
+      refuserIdentifiantUtilise(etat, emplacementId);
       const nom = lireNom(cmd.nom);
       refuserDoublon(etat, emplacementId, nom);
       return [{ type: 'EmplacementAjoute', donnees: { emplacementId, nom } }];
@@ -139,6 +145,14 @@ function sans<V>(table: Map<Id, V>, cle: Id): Map<Id, V> {
   const copie = new Map(table);
   copie.delete(cle);
   return copie;
+}
+
+function avec(ensemble: Set<Id>, id: Id): Set<Id> {
+  return new Set(ensemble).add(id);
+}
+
+function refuserIdentifiantUtilise(etat: EtatBibliotheque, id: Id): void {
+  if (etat.identifiants.has(id)) throw new ErreurMetier('INTERDIT');
 }
 
 function trouver<V>(table: Map<Id, V>, cle: Id): V {
@@ -173,7 +187,13 @@ function garderUnMembre(etat: EtatBibliotheque, compteId: Id): void {
 
 export const bibliotheque: Decideur<EtatBibliotheque, CommandeBibliotheque, EvenementBibliotheque> =
   {
-    initial: { existe: false, roles: new Map(), invitations: new Map(), emplacements: new Map() },
+    initial: {
+      existe: false,
+      roles: new Map(),
+      invitations: new Map(),
+      emplacements: new Map(),
+      identifiants: new Set(),
+    },
     evoluer,
     decider,
   };

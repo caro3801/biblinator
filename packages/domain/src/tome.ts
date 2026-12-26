@@ -15,6 +15,8 @@ export function lireTome(libelle: string): Tome {
   if (!entier) return { libelle: texte, numero: null };
 
   const numero = Number(entier[1]);
+  // au-delà, le nombre serait arrondi
+  if (numero > Number.MAX_SAFE_INTEGER) return { libelle: texte, numero: null };
   return { libelle: String(numero), numero };
 }
 
