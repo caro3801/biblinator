@@ -3,11 +3,21 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
     "test:unit": "vitest run --root ../.. --project unit apps/web/src/ --passWithNoTests"
   },
   "dependencies": {
     "@bedenator/contracts": "workspace:*",
     "@bedenator/domain": "workspace:*",
-    "vue": "3.5.48"
+    "@fontsource-variable/schibsted-grotesk": "6.0.0",
+    "vue": "3.5.48",
+    "vue-router": "5.7.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.1.2",
+    "@vue/test-utils": "2.6.0",
+    "vite": "8.4.6",
+    "vite-plugin-pwa": "2.0.0"
   }
 }
