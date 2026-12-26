@@ -25,7 +25,8 @@ export type CodeErreur =
   | 'TROP_D_ESSAIS'
   | 'MOT_DE_PASSE_TROP_COURT'
   | 'EMAIL_DEJA_UTILISE'
-  | 'LIEN_INVALIDE';
+  | 'LIEN_INVALIDE'
+  | 'DATE_INVALIDE';
 
 export class ErreurMetier extends Error {
   // Champs déclarés à part : Node ne sait pas exécuter les « parameter properties ».
