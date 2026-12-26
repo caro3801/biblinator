@@ -66,6 +66,8 @@ Ce qui distingue le projet : la bibliothèque est **commune à plusieurs personn
 
 « Lu / non lu », état, prix et hors connexion ont été cités comme oublis possibles, sans être confirmés. Ils sont placés ici comme proposition. **[Proposé]**
 
+**Dans un futur lointain : des collections de jeux de société.** **[Décidé]** Rien n'est construit ni généralisé pour cela aujourd'hui. Le jour venu, bibliothèque, membres, emplacements, prêts, souhaits et historique devraient pouvoir resservir ; séries, tomes, ISBN et BnF sont propres aux BD. Les jeux auraient donc leurs propres agrégats, à côté de ceux des BD. **[Choix]**
+
 ## 6. Domaine
 
 ### Vocabulaire
