@@ -1,0 +1,10 @@
+{
+  "name": "@bedenator/web",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@bedenator/contracts": "workspace:*",
+    "@bedenator/domain": "workspace:*",
+    "vue": "3.5.48"
+  }
+}

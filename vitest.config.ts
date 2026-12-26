@@ -1,0 +1,25 @@
+import { configDefaults, defineConfig } from 'vitest/config';
+
+const INTEGRATION = '**/*.integration.test.ts';
+
+export default defineConfig({
+  test: {
+    projects: [
+      {
+        test: {
+          name: 'unit',
+          include: ['architecture.test.ts', '{packages,apps}/*/src/**/*.test.ts'],
+          exclude: [...configDefaults.exclude, INTEGRATION],
+          testTimeout: 30_000,
+          hookTimeout: 30_000,
+        },
+      },
+      {
+        test: {
+          name: 'integration',
+          include: [`{packages,apps}/*/src/${INTEGRATION}`],
+        },
+      },
+    ],
+  },
+});

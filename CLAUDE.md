@@ -27,4 +27,15 @@ Application web TypeScript auto-hébergée. Conception : `docs/superpowers/specs
 
 ## Commandes de test
 
-Elles arrivent avec la tâche 2 : `pnpm test:unit`, `pnpm test:integration`, `pnpm typecheck`, `pnpm lint`.
+pnpm passe par corepack (le raccourci global demanderait sudo) : écrire `corepack pnpm`, pas `pnpm`.
+
+- `corepack pnpm install`
+- `corepack pnpm test:unit` (sans conteneur, contient le contrôle d'architecture `architecture.test.ts`)
+- `corepack pnpm test:integration` (fichiers `*.integration.test.ts`)
+- `corepack pnpm typecheck`
+- `corepack pnpm lint`
+
+## Versions figées en arrière
+
+- TypeScript 6.0 : `vue-tsc` 3.4 et `typescript-eslint` 8 refusent TypeScript 7.
+- pnpm 10 : le corepack installé (0.24) ne sait pas lancer pnpm 11 ni 12.

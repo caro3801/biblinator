@@ -1,0 +1,12 @@
+{
+  "name": "@bedenator/application",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@bedenator/contracts": "workspace:*",
+    "@bedenator/domain": "workspace:*"
+  }
+}

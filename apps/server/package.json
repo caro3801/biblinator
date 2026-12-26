@@ -1,0 +1,10 @@
+{
+  "name": "@bedenator/server",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@bedenator/application": "workspace:*",
+    "@bedenator/contracts": "workspace:*",
+    "@bedenator/domain": "workspace:*"
+  }
+}
