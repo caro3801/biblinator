@@ -99,7 +99,7 @@ describe('recherche à la BnF', () => {
     await expect(recherche.chercher({ titre: 'Okko' })).rejects.toEqual(INDISPONIBLE);
   });
 
-  it('abandonne après 5 secondes sans réponse', async () => {
+  it('abandonne après 15 secondes sans réponse', async () => {
     vi.useFakeTimers();
     let abandonnee = false;
     const recherche = rechercheBnf(
@@ -113,7 +113,7 @@ describe('recherche à la BnF', () => {
     );
     const attente = expect(recherche.chercher({ titre: 'Okko' })).rejects.toEqual(INDISPONIBLE);
 
-    await vi.advanceTimersByTimeAsync(4999);
+    await vi.advanceTimersByTimeAsync(14_999);
     expect(abandonnee).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
     await attente;

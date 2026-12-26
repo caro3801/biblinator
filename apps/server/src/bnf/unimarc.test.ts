@@ -47,6 +47,47 @@ describe('lireNotices', () => {
     ]);
   });
 
+  // relevés au dos de trois BD ; Lanfeust, de 1999, n'a qu'un ISBN à dix chiffres dans le catalogue
+  it.each([
+    [
+      'nains',
+      '9782302053694',
+      {
+        serie: 'Nains',
+        tome: { libelle: '5', numero: 5 },
+        titre: 'Tiss du bouclier',
+        auteurs: ['Nicolas Jarry', 'Pierre-Denis Goux', 'Nicolas Demare'],
+        editeur: 'Soleil',
+      },
+    ],
+    [
+      'lanfeust',
+      '9782877649230',
+      {
+        serie: 'Lanfeust de Troy',
+        tome: { libelle: '7', numero: 7 },
+        titre: 'Les pétaures se cachent pour mourir',
+        auteurs: ['Christophe Arleston', 'Didier Tarquin'],
+        editeur: 'Soleil',
+      },
+    ],
+    [
+      'peau-d-homme',
+      '9782344010648',
+      {
+        serie: null,
+        tome: null,
+        titre: "Peau d'homme",
+        auteurs: ['Hubert', 'Zanzim'],
+        editeur: 'Glénat',
+      },
+    ],
+  ])('lit la fiche réelle « %s »', (nom, isbn, fiche) => {
+    expect(lireNotices(enregistree(nom), isbn)).toMatchObject([
+      { fiche: { ...fiche, isbn }, correspondance: 'exacte' },
+    ]);
+  });
+
   it('joint le titre de partie au titre', () => {
     const titres = lireNotices(enregistree('okko-cycle-terre'), null).map((n) => n.fiche.titre);
 

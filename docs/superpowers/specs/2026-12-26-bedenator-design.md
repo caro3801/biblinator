@@ -184,7 +184,7 @@ Le port RechercheDeNotices est réalisé par le service SRU du catalogue génér
 
 - La recherche par ISBN utilise le critère `bib.fuzzyISBN` : essayé sur l'API, `bib.isbn` ne rapproche pas ISBN-10 et ISBN-13 et rate des albums anciens. Si plusieurs fiches reviennent, l'utilisateur choisit.
 - Une fiche trouvée **préremplit** le formulaire ; rien n'est enregistré sans validation.
-- Si la BnF ne répond pas en 5 secondes ou ne trouve rien, la saisie manuelle reste possible, avec un message clair.
+- Si la BnF ne répond pas en 15 secondes (jusqu'à 11 mesurées) ou ne trouve rien, la saisie manuelle reste possible, avec un message clair.
 - La BnF a annoncé un changement de catalogage en juin 2026. **Le format réel des réponses est à vérifier au tout début du lot 1**, sur une dizaine d'albums de la collection cherchés par titre, puis par l'ISBN relevé au dos de trois d'entre eux par la maîtrise d'ouvrage, dont si possible un album ancien à ISBN-10.
 - Les couvertures ne sont pas incluses au lot 1, faute de source libre vérifiée. **[Choix]**
 

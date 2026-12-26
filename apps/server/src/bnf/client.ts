@@ -3,7 +3,7 @@ import { ErreurMetier, normaliserIsbn } from '@bedenator/domain';
 import { lireNotices } from './unimarc.ts';
 
 const ADRESSE = 'https://catalogue.bnf.fr/api/SRU';
-const DELAI_MS = 5_000;
+const DELAI_MS = 15_000;
 const FICHES_MAX = '20';
 
 type Criteres = Parameters<RechercheDeNotices['chercher']>[0];

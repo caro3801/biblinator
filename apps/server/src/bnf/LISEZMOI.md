@@ -27,4 +27,4 @@ Dix albums très connus, critères `bib.title all` (et `bib.author all` quand un
 - Sans filtre, la recherche par titre rend surtout des films pour les séries adaptées. Il reste des rééditions en collection, parfois prise pour la série quand la fiche n'a ni 461 ni 410 (« Les indispensables »).
 - Les zones 700 à 702 comprennent parfois des coloristes ou des traducteurs : ils figurent parmi les auteurs.
 - Un ISBN inexistant comme `9780000000002` rend des fiches dont la zone 010 contient des zéros ; ils ne comptent pas pour un ISBN.
-- Une réponse met de 2 à 5 secondes, proche du délai d'abandon de 5 secondes.
+- Une réponse met le plus souvent de 2 à 5 secondes, mais 8 et 11 secondes ont été mesurées : le délai d'abandon est de 15 secondes.
