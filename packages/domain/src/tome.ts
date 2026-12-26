@@ -6,7 +6,7 @@ export interface Tome {
   numero: number | null;
 }
 
-const TOMES_PAR_PLAGE_MAX = 200;
+export const TOMES_PAR_PLAGE_MAX = 200;
 
 export function lireTome(libelle: string): Tome {
   const texte = libelle.trim();

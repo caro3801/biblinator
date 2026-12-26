@@ -1,7 +1,7 @@
 import type { Id } from './partage.ts';
 import type { Fiabilite, Manquant } from './serie.ts';
 import { normaliser } from './texte.ts';
-import { lireTome, type Tome } from './tome.ts';
+import { lireTome, TOMES_PAR_PLAGE_MAX, type Tome } from './tome.ts';
 
 export interface AlbumPourManquants {
   albumId: Id;
@@ -91,7 +91,10 @@ function statutDe(lies: SouhaitPourManquants[]): CaseManquante['statut'] {
   return 'manquant';
 }
 
-/** Les numéros entre deux tomes possédés, ni notés ni ignorés. */
+/**
+ * Les numéros entre deux tomes possédés, ni notés ni ignorés. Un écart plus large qu'une plage
+ * admise n'est pas un trou évident : c'est une année ou un ISBN saisi à la place du tome.
+ */
 function detecterTrous(
   possedes: AlbumPourManquants[],
   notes: Manquant[],
@@ -101,18 +104,22 @@ function detecterTrous(
   const connus = new Set([...numeros, ...notes.map((note) => note.tome.numero), ...ignores]);
 
   const trous: CaseManquante[] = [];
-  const dernier = numeros.at(-1) ?? 0;
-  for (let numero = (numeros[0] ?? 0) + 1; numero < dernier; numero++) {
-    if (connus.has(numero)) continue;
-    trous.push({
-      manquantId: null,
-      tome: lireTome(String(numero)),
-      titre: null,
-      statut: 'manquant',
-      fiabilite: null,
-      verifie: null,
-      remarque: null,
-    });
+  for (const [rang, fin] of numeros.entries()) {
+    const debut = numeros[rang - 1] ?? fin;
+    if (fin - debut - 1 > TOMES_PAR_PLAGE_MAX) continue;
+
+    for (let numero = debut + 1; numero < fin; numero++) {
+      if (connus.has(numero)) continue;
+      trous.push({
+        manquantId: null,
+        tome: lireTome(String(numero)),
+        titre: null,
+        statut: 'manquant',
+        fiabilite: null,
+        verifie: null,
+        remarque: null,
+      });
+    }
   }
   return trous;
 }

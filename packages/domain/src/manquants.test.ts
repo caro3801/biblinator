@@ -93,6 +93,22 @@ describe('trous détectés', () => {
     expect(calculer({ albums: [album('Intégrale')] })).toEqual([]);
   });
 
+  it('comble un écart de 200 numéros, la plus grande plage admise', () => {
+    const cases = calculer({ albums: possedes(1, 202) });
+
+    expect(cases).toHaveLength(200);
+    expect([cases[0], cases.at(-1)]).toEqual([trou(2), trou(201)]);
+  });
+
+  it('tait un écart plus large, sans perdre les autres trous', () => {
+    expect(calculer({ albums: possedes(1, 203) })).toEqual([]);
+    expect(calculer({ albums: possedes(1, 3, 2019, 2021) })).toEqual([trou(2), trou(2020)]);
+  });
+
+  it('supporte un ISBN saisi à la place du tome', () => {
+    expect(calculer({ albums: [album('1'), album('9782803670000')] })).toEqual([]);
+  });
+
   it('cède la place à la note du même tome', () => {
     const cinq = note('5');
 
