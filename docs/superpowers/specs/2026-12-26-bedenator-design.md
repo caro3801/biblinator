@@ -144,7 +144,7 @@ Une commande charge un agrégat depuis ses événements, vérifie les règles, p
 | Agrégat | Événements principaux |
 |---|---|
 | Bibliothèque | BibliothequeCreee, MembreInvite, InvitationRevoquee, MembreArrive, RoleChange, MembreParti, EmplacementAjoute, EmplacementRenomme, EmplacementRetire |
-| Série | SerieAjoutee, SerieRenommee, SuiviActive, SuiviArrete, ManquantNote, ManquantRetire, TrouIgnore |
+| Série | SerieAjoutee, SerieRenommee, SuiviActive, SuiviArrete, ManquantNote, ManquantRetire, TrouIgnore, TrouRetabli |
 | Album | AlbumAjoute, AlbumCorrige, IsbnAssocie |
 | Exemplaire | ExemplaireAjoute, ProprietairesDefinis, ExemplaireDeplace, DedicaceNotee, DedicaceRetiree, RemarqueModifiee, ExemplaireRetire, ExemplaireRetabli |
 | Souhait | SouhaitAjoute, SouhaitCommande, SouhaitRecu, SouhaitAbandonne |
@@ -248,6 +248,37 @@ Détails : **[Choix]**
 - La sélection peut couvrir toute une série ou tout un emplacement, pour attribuer en lot.
 - Conçu d'abord pour un écran de 360 px. Utilisable au clavier, contrastes WCAG AA.
 - Les autres écrans reprennent ce style. La fiche album et l'aperçu d'import, les plus chargés, sont montrés à la maîtrise d'ouvrage en maquette avant d'être construits. **[Choix]**
+
+### Principes d'interface
+
+Les quatorze principes demandés par la maîtrise d'ouvrage **[Décidé]**, appliqués à Bédénator **[Choix]**. Tâches principales : vérifier d'un coup d'œil si on a un tome (souvent, au téléphone), ajouter une BD (chaque semaine), ranger ou attribuer en lot (rarement, sur ordinateur).
+
+| Principe | Application |
+|---|---|
+| Clarté | Boutons nommés par leur action (« Ajouter la BD », « Importer 236 BD »), jamais « Valider » ni « OK ». Étiquette toujours visible au-dessus du champ, recherche comprise. Icône toujours accompagnée d'un mot. |
+| Cohérence | Un seul mot par chose : BD, tome, série, emplacement, souhait, manquant. « Exemplaire » seulement quand un album est en double. Un seul jeu de composants. |
+| Hiérarchie | Une seule action principale par écran. Les tomes possédés dominent, le propriétaire reste discret. |
+| Retour | Réponse visible en 100 ms ; squelette du tableau pendant le chargement ; message après chaque enregistrement. |
+| Accessibilité | Contraste mesuré de 4,5 pour le texte, 3 pour les bordures et le focus ; cibles de 44 px ; clavier complet ; forme et mot en plus de la couleur ; changements annoncés aux lecteurs d'écran ; focus replacé quand une ligne ou un dialogue disparaît. |
+| Simplicité | Dense mais rangé. Rien dans le tableau qui ne serve à repérer un tome. |
+| Souplesse | Chercher ou parcourir ; ISBN ou saisie à la main ; touche `/` pour la recherche. |
+| Prévention | Listes pour emplacement, propriétaire et fiabilité ; vérification à la sortie du champ ; l'erreur dit quoi corriger : « Cet ISBN a un chiffre faux. Vérifiez-le au dos de la BD. » |
+| Affordance | Une case de tome réagit au survol et au toucher, manquants compris. Ce qui ne se touche pas n'a pas l'air d'un bouton. |
+| Contrôle | Annuler après chaque action réversible. Aucune fenêtre qui s'ouvre d'elle-même, sauf la reconnexion. |
+| Efficacité | Après un ajout, « Ajouter une autre BD » garde série et emplacement et propose le tome suivant. |
+| Familiarité | Menu, recherche et formulaires classiques. L'originalité est dans le tableau. |
+| Clôture | Chaque parcours finit par ce qui a été fait et la suite : « 236 BD importées. Voir la collection · Indiquer les propriétaires ». |
+| Dévoilement progressif | Ajout : titre, série et tome d'abord ; dédicace, remarque et propriétaire sous « Plus de détails », avec leur contenu résumé s'il y en a. |
+
+**Quand deux principes s'opposent :**
+
+- **Action réversible** (retirer une BD, attribuer en lot, retirer ou ignorer un manquant, abandonner un souhait) : faite tout de suite, avec « Annuler » pendant 10 secondes, sans confirmation. Le message reste tant qu'il a le focus ou le pointeur. L'historique permet encore de rétablir une BD ensuite. Annuler ajoute une action à l'historique ; rien n'est effacé.
+- **Action irréversible** (supprimer son compte) ou qui coupe l'accès de quelqu'un : confirmation qui nomme la personne et la conséquence.
+- **Lien montré une seule fois** (invitation, réinitialisation) : l'écran le dit avant de le créer, et prévient si on ferme sans l'avoir copié.
+- **Rôle d'une invitation** : « Invité » par défaut, à chaque fois ; le dernier choix n'est pas retenu.
+- **Formulaire incomplet** : le bouton reste actif et montre les champs à corriger. Il n'est désactivé que pendant l'envoi.
+
+**États de chaque écran :** vide, en chargement, erreur, une partie des données absente, succès.
 
 ## 12. Exploitation
 
