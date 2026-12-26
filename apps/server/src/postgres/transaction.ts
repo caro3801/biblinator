@@ -8,6 +8,11 @@ export async function enTransaction<R>(
 ): Promise<R> {
   const client = await pool.connect();
   let connexionPerdue = false;
+  // le pool n'écoute plus une connexion prêtée : sans écouteur, sa coupure arrêterait le serveur
+  const noterPerte = () => {
+    connexionPerdue = true;
+  };
+  client.on('error', noterPerte);
   try {
     await client.query(debut);
     const resultat = await action(client);
@@ -16,11 +21,10 @@ export async function enTransaction<R>(
     if (command !== 'COMMIT') throw new Error('transaction annulée après une erreur SQL');
     return resultat;
   } catch (erreur) {
-    await client.query('rollback').catch(() => {
-      connexionPerdue = true;
-    });
+    await client.query('rollback').catch(noterPerte);
     throw erreur;
   } finally {
+    client.off('error', noterPerte);
     client.release(connexionPerdue);
   }
 }
