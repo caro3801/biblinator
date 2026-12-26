@@ -4,6 +4,8 @@ import type { Pool } from 'pg';
 import { demarrerPostgres, type PostgresDeTest } from '../test/postgres.ts';
 import { migrer } from './migrer.ts';
 
+const MIGRATIONS = ['001_journal.sql', '002_vues.sql'];
+
 describe('migrer', () => {
   let postgres: PostgresDeTest;
   beforeAll(async () => {
@@ -19,13 +21,27 @@ describe('migrer', () => {
     return rows as { table_name: string }[];
   };
 
-  it('crée les tables du journal', async () => {
+  it('crée les tables du journal et des vues', async () => {
     const pool = await postgres.creerBase();
 
-    expect(await migrer(pool)).toEqual(['001_journal.sql']);
+    expect(await migrer(pool)).toEqual(MIGRATIONS);
 
     const tables = new Set((await colonnes(pool)).map(({ table_name }) => table_name));
-    expect([...tables]).toEqual(['comptes', 'evenements', 'migrations', 'operations']);
+    expect([...tables]).toEqual([
+      'comptes',
+      'evenements',
+      'migrations',
+      'operations',
+      'v_albums',
+      'v_emplacements',
+      'v_exemplaires',
+      'v_invitations',
+      'v_manquants',
+      'v_membres',
+      'v_series',
+      'v_souhaits',
+      'v_trous_ignores',
+    ]);
   });
 
   it('migrer deux fois ne change rien', async () => {
@@ -46,6 +62,6 @@ describe('migrer', () => {
 
     const appliquees = await Promise.all([migrer(pool), migrer(pool)]);
 
-    expect(appliquees.flat()).toEqual(['001_journal.sql']);
+    expect(appliquees.flat()).toEqual(MIGRATIONS);
   });
 });

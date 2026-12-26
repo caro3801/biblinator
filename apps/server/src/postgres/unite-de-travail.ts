@@ -40,7 +40,7 @@ export function creerUniteDeTravailPostgres(deps: Dependances): UniteDeTravail {
         let resume: Parameters<Transaction['definirResume']>[0] | null = null;
         const resultat = await action({
           evenements: journalEcrit(client, bibliothequeId, ids, async () => operation),
-          vues: vuesPostgres,
+          vues: vuesPostgres(client),
           comptes: comptesPostgres(client),
           definirResume: (nouveau) => {
             resume = nouveau;
@@ -74,7 +74,7 @@ export function creerUniteDeTravailPostgres(deps: Dependances): UniteDeTravail {
         );
         return action({
           comptes: comptesPostgres(client),
-          vues: vuesPostgres,
+          vues: vuesPostgres(client),
           evenements(bibliothequeId) {
             const journal = journaux.get(bibliothequeId);
             if (!journal) throw new Error(`bibliothèque non annoncée : ${bibliothequeId}`);
@@ -88,7 +88,7 @@ export function creerUniteDeTravailPostgres(deps: Dependances): UniteDeTravail {
       enTransaction(pool, 'begin isolation level repeatable read read only', (client) =>
         action({
           evenements: journalLu(client),
-          vues: vuesPostgres,
+          vues: vuesPostgres(client),
           comptes: comptesPostgres(client),
         }),
       ),

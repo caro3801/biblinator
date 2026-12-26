@@ -43,7 +43,8 @@ const ChoixAlbum = z.union([
 
 /** Ce que la personne avait à l'écran : une version dépassée est refusée. */
 const version = z.int().positive();
-const Cible = z.strictObject({ id: Id, version });
+export const Cible = z.strictObject({ id: Id, version });
+export type Cible = z.infer<typeof Cible>;
 
 const DetailsExemplaire = {
   proprietaires: z.array(Id),

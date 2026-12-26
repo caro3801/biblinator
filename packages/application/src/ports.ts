@@ -1,4 +1,14 @@
-import type { CleAlbum, Id } from '@bedenator/domain';
+import type { ExemplaireVue, MembresVue, TypeOperation } from '@bedenator/contracts';
+import type {
+  CleAlbum,
+  FicheAlbum,
+  Id,
+  Manquant,
+  Role,
+  SouhaitPourManquants,
+} from '@bedenator/domain';
+
+export type { TypeOperation } from '@bedenator/contracts';
 
 export interface EvenementEnregistre {
   id: Id;
@@ -33,8 +43,6 @@ export interface EventStore {
   }): Promise<EvenementEnregistre[]>;
 }
 
-export type TypeOperation = 'simple' | 'lot' | 'import' | 'restauration';
-
 export interface Contexte {
   auteurId: Id;
   bibliothequeId: Id;
@@ -42,7 +50,67 @@ export interface Contexte {
   typeOperation: TypeOperation;
 }
 
+export interface BibliothequeLue {
+  version: number;
+  membres: { compteId: Id; role: Role | 'ancien' }[];
+  /** Ni révoquées ni acceptées ; peuvent être expirées. */
+  invitations: MembresVue['invitations'];
+  emplacements: { id: Id; nom: string; retire: boolean }[];
+}
+
+export interface SerieLue {
+  id: Id;
+  version: number;
+  nom: string;
+  suivie: boolean;
+  manquants: (Manquant & { retire: boolean })[];
+  ignores: number[];
+}
+
+export interface AlbumLu extends FicheAlbum {
+  id: Id;
+  version: number;
+}
+
+export interface ExemplaireLu extends ExemplaireVue {
+  albumId: Id;
+  retire: boolean;
+}
+
+export interface SouhaitLu {
+  id: Id;
+  version: number;
+  albumId: Id;
+  manquantId: Id | null;
+  statut: SouhaitPourManquants['statut'] | 'abandonne';
+}
+
+export interface OperationLue {
+  id: Id;
+  auteurId: Id;
+  type: TypeOperation;
+  date: string;
+  /** Texte donné à `definirResume`. */
+  resume: string | null;
+  /** Tous, du plus ancien au plus récent. */
+  evenements: EvenementEnregistre[];
+}
+
+/**
+ * Les listes sont triées par identifiant, donc de la plus ancienne création à la plus récente.
+ * Elles gardent ce qui a été retiré, et le disent : l'historique doit encore pouvoir le nommer.
+ */
 export interface Vues {
+  bibliotheque(b: Id): Promise<BibliothequeLue>;
+  series(b: Id): Promise<SerieLue[]>;
+  albums(b: Id): Promise<AlbumLu[]>;
+  exemplaires(b: Id): Promise<ExemplaireLu[]>;
+  souhaits(b: Id): Promise<SouhaitLu[]>;
+  /** Les opérations ayant écrit avant `avantPosition`, de la plus récente à la plus ancienne. */
+  historique(
+    b: Id,
+    page: { avantPosition?: number; nombre: number },
+  ): Promise<OperationLue[]>;
   serieParNom(b: Id, nom: string): Promise<{ id: Id; version: number } | null>;
   albumsSemblables(
     b: Id,
@@ -65,6 +133,7 @@ export interface Transaction {
   evenements: EventStore;
   vues: Vues;
   comptes: DepotComptes;
+  /** `texte` se lit après le nom de l'auteur : « a importé 236 BD ». */
   definirResume(resume: { texte: string; empreinte?: string }): void;
 }
 

@@ -5,8 +5,9 @@ import type {
 } from '@bedenator/application';
 import { ErreurMetier, type Id } from '@bedenator/domain';
 import type { ClientBase } from 'pg';
+import { projeter } from './projeter.ts';
 
-interface LigneEvenement {
+export interface LigneEvenement {
   id: Id;
   /** `bigint`, que `pg` rend en texte. */
   position: string;
@@ -21,7 +22,7 @@ interface LigneEvenement {
   donnees: unknown;
 }
 
-const enEvenement = (ligne: LigneEvenement): EvenementEnregistre => ({
+export const enEvenement = (ligne: LigneEvenement): EvenementEnregistre => ({
   id: ligne.id,
   position: Number(ligne.position),
   flux: ligne.flux,
@@ -68,7 +69,8 @@ export interface OperationOuverte {
 
 /**
  * Journal d'une bibliothèque dont la transaction tient le verrou : la version contrôlée ne peut
- * plus changer avant l'ajout. `ouvrirOperation` est appelé avant chaque ajout.
+ * plus changer avant l'ajout. `ouvrirOperation` est appelé avant chaque ajout. Les vues suivent
+ * chaque événement, dans la même transaction.
  */
 export function journalEcrit(
   client: ClientBase,
@@ -97,6 +99,7 @@ export function journalEcrit(
 
       const { id: operationId, auteurId, date } = await ouvrirOperation();
       for (const [rang, { type, donnees }] of evenements.entries()) {
+        const suivante = version + rang + 1;
         await client.query(
           `insert into evenements (id, flux, version, bibliotheque_id, type, version_schema,
              date, auteur_id, operation_id, donnees)
@@ -104,7 +107,7 @@ export function journalEcrit(
           [
             ids.nouveau(),
             flux,
-            version + rang + 1,
+            suivante,
             bibliothequeId,
             type,
             date,
@@ -113,6 +116,7 @@ export function journalEcrit(
             JSON.stringify(donnees),
           ],
         );
+        await projeter(client, { flux, version: suivante, bibliothequeId, type, donnees });
       }
     },
   };

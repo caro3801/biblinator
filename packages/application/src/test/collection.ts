@@ -6,23 +6,33 @@ import {
   serie,
   souhait,
   type Decideur,
-  type EvenementAlbum,
-  type EvenementBibliotheque,
   type EvenementExemplaire,
-  type EvenementSerie,
-  type EvenementSouhait,
+  type EvenementMetier,
   type FicheAlbum,
   type Id,
 } from '@bedenator/domain';
 import { executerCommande } from '../commandes/executer.ts';
 import { creerUniteDeTravailMemoire } from '../memoire/unite-de-travail.ts';
-import type { EvenementEnregistre } from '../ports.ts';
+import type {
+  EvenementEnregistre,
+  GenerateurIdentifiants,
+  Horloge,
+  TypeOperation,
+  UniteDeTravail,
+} from '../ports.ts';
 import { horlogeFixe, identifiantsEnSerie, uuid } from './aides.ts';
 
 export const ALICE = uuid(1);
 export const BRUNO = uuid(2);
 export const CAMILLE_INVITEE = uuid(3);
 export const DORA_ETRANGERE = uuid(4);
+
+/** Un autre identifiant est celui d'un compte supprimé. */
+export const COMPTES: ReadonlyMap<Id, string> = new Map([
+  [ALICE, 'Alice'],
+  [BRUNO, 'Bruno'],
+  [CAMILLE_INVITEE, 'Camille'],
+]);
 
 export const BIBLIOTHEQUE = uuid(10);
 export const AUTRE_BIBLIOTHEQUE = uuid(11);
@@ -61,13 +71,6 @@ export const FICHE_OKKO_2: FicheAlbum = {
   tome: { libelle: '2', numero: 2 },
   titre: "Le Cycle de l'eau II",
 };
-
-type EvenementMetier =
-  | EvenementAlbum
-  | EvenementBibliotheque
-  | EvenementExemplaire
-  | EvenementSerie
-  | EvenementSouhait;
 
 const COLLECTION: Record<string, EvenementMetier[]> = {
   [`bibliotheque-${BIBLIOTHEQUE}`]: [
@@ -157,25 +160,35 @@ type SansOperationId<C> = C extends unknown ? Omit<C, 'operationId'> : never;
 /** Une commande telle qu'un test l'écrit : `envoyer` lui donne son `operationId`. */
 export type CommandeSaisie = SansOperationId<Commande>;
 
-/** Une petite collection en mémoire, à côté d'une autre bibliothèque, et de quoi la commander. */
-export async function creerCollection() {
+/** Rend un stockage vide, où `comptes` sont les seuls comptes connus. */
+export type CreerUniteDeTravail = (deps: {
+  horloge: Horloge;
+  ids: GenerateurIdentifiants;
+  comptes: ReadonlyMap<Id, string>;
+}) => UniteDeTravail | Promise<UniteDeTravail>;
+
+/** Une petite collection, à côté d'une autre bibliothèque, et de quoi la commander. */
+export async function creerCollection(creer: CreerUniteDeTravail = creerUniteDeTravailMemoire) {
   const deps = { horloge: horlogeFixe, ids: identifiantsEnSerie() };
-  const uow = creerUniteDeTravailMemoire(deps);
+  const uow = await creer({ ...deps, comptes: COMPTES });
   let operations = 0;
 
+  /** Ajoute des événements à la suite de chaque flux, en une seule opération. */
   async function semer(
     flux: Record<string, EvenementMetier[]>,
     bibliothequeId = BIBLIOTHEQUE,
+    typeOperation: TypeOperation = 'simple',
   ): Promise<void> {
     const ctx = {
       auteurId: ALICE,
       bibliothequeId,
       operationId: uuid(1000 + ++operations),
-      typeOperation: 'simple' as const,
+      typeOperation,
     };
     await uow.executer(ctx, async ({ evenements }) => {
       for (const [nom, ajouts] of Object.entries(flux)) {
-        await evenements.ajouter(nom, 0, ajouts);
+        const { length } = await evenements.charger(nom);
+        await evenements.ajouter(nom, length, ajouts);
       }
     });
   }
@@ -201,6 +214,7 @@ export async function creerCollection() {
     };
 
   return {
+    deps: { uow, ...deps },
     uow,
     semer,
     envoyer: (

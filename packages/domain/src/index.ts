@@ -1,5 +1,6 @@
 export * from './album.ts';
 export * from './bibliotheque.ts';
+export * from './evenements.ts';
 export * from './exemplaire.ts';
 export * from './isbn.ts';
 export * from './manquants.ts';
