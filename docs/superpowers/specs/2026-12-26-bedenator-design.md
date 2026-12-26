@@ -8,9 +8,9 @@ Conventions : **[Décidé]** = demandé ou choisi par la maîtrise d'ouvrage. **
 
 ## 1. Intention
 
-Deux personnes partagent une bibliothèque de BD, tenue aujourd'hui dans une feuille de calcul. Elles veulent un site, inspiré de BDGest Online, utilisable depuis un ordinateur ou un mobile, où l'on voit à qui est chaque BD, laquelle est dédicacée, laquelle est prêtée, et qui a fait quoi.
+Deux personnes partagent une bibliothèque de BD, tenue aujourd'hui dans une feuille de calcul. Elles veulent un site, inspiré de BDGest Online, utilisable depuis un ordinateur ou un mobile, où l'on sait quelles BD on possède, où elles sont rangées, laquelle est dédicacée, laquelle est prêtée, et qui a fait quoi.
 
-Ce qui distingue le projet : la bibliothèque est **commune à plusieurs personnes**, et chaque exemplaire a ses propriétaires.
+Ce qui distingue le projet : la bibliothèque est **commune à plusieurs personnes**, et chaque exemplaire peut avoir ses propriétaires.
 
 ## 2. Buts, non-buts, échecs
 
@@ -222,24 +222,24 @@ Onglet Tomes manquants (14 lignes) : Vérifié, Série, Tome(s) manquant(s), Tit
 
 Connexion · Collection · Fiche album · Ajout · Séries et manquants · Souhaits · Historique · Import/export · Bibliothèque (membres, invitations, emplacements).
 
-**Style retenu : le tableau des séries.** **[Décidé]** Une ligne par série, une case par tome : on voit d'un coup d'œil ce qu'on a, à qui c'est et ce qui manque.
+**Style retenu : le tableau des séries.** **[Décidé]** Une ligne par série, une case par tome : on voit d'un coup d'œil ce qu'on a et ce qui manque. Le propriétaire n'est **pas mis en avant** : c'est une information de la fiche, qui sert surtout à filtrer. **[Décidé]**
 
 ```
 Collection            [Série, titre, auteur ou ISBN]          [Ajouter]
-[Toutes] [Les miennes] [Les autres] [En commun] [À attribuer] [Dédicacées]
+Filtres : Propriétaire ▾   Emplacement ▾   Éditeur ▾   Dédicacées ☐
 
 Okko          Hub          [1][2][3][4•] 5  6 [7][8][9][10]   Étagère 2
 Aâma          F. Peeters   [1][2][3] 4                        Étagère 2
 L'Âge d'eau   B. Flao      (1) [2]                            À ranger
 
-[n] possédé, couleur du propriétaire   • dédicacé   n manquant   (n) commandé
+[n] possédé   • dédicacé   n manquant   (n) commandé
 ```
 
 Détails : **[Choix]**
 
 - Fond clair, bleu nuit dominant, police Schibsted Grotesk servie par le site lui-même. Menu à gauche sur ordinateur, en bas de l'écran sur téléphone.
-- Chaque membre a sa couleur **et** un motif (case pleine, contour…), pour ne jamais dépendre de la couleur seule. Une case partagée montre les deux motifs ; à partir de trois propriétaires, elle affiche leur nombre. « À attribuer » a son propre motif neutre.
-- La couleur des boutons d'action n'est celle d'aucun membre (la maquette utilisait le même orange pour les deux).
+- Toutes les cases possédées ont le même aspect, quel que soit le propriétaire. Possédé, manquant, commandé et dédicacé se distinguent par la forme autant que par la couleur.
+- Le filtre Propriétaire propose chaque membre, « en commun » et « à attribuer ». Le propriétaire se lit et se modifie sur la fiche. Une BD sans propriétaire ne déclenche ni alerte ni rappel : l'attribution peut se faire petit à petit, ou jamais.
 - Un album en double affiche « ×2 » ; toucher une case ouvre la fiche avec ses exemplaires.
 - Les albums hors série, nombreux dans la collection, sont regroupés dans une liste compacte par titre, à la suite des séries.
 - Une case à cocher par ligne sélectionne toute la série pour l'attribution en lot ; on peut aussi sélectionner des cases une à une.
