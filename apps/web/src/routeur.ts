@@ -49,7 +49,8 @@ const accueil = () => {
 
 async function verifierAcces(vers: RouteLocationNormalized) {
   if (vers.meta.publique) return true;
-  if (!session.compte) {
+  // sans bibliothèque, la liste est relue : une invitation a pu être acceptée depuis
+  if (!session.compte || (vers.name === 'accueil' && session.bibliotheques.length === 0)) {
     try {
       await chargerMoi();
     } catch (cause) {

@@ -55,6 +55,16 @@ describe('démarrage', () => {
     expect(app.get('main').text()).toContain('Demandez une invitation');
   });
 
+  it('sans bibliothèque, la liste est relue avant de le redire', async () => {
+    let rejointe = false;
+    simulerServeur(() => [200, rejointe ? moi() : { compte: ALICE, bibliotheques: [] }]);
+    const { routeur } = await ouvrir('/');
+    await routeur.push('/nulle-part');
+    rejointe = true;
+    await routeur.push('/');
+    expect(routeur.currentRoute.value.fullPath).toBe(`/b/${B1}/collection`);
+  });
+
   it('site injoignable : le dit, et « Réessayer » ouvre l’écran demandé', async () => {
     let coupe = true;
     simulerServeur(() => (coupe ? 'coupure' : [200, moi()]));

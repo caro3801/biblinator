@@ -59,42 +59,92 @@ const { valeurs, erreurs, enCours, echec, quitter, soumettre } = useFormulaire({
   email: emailValide,
   motDePasse: nouveauMotDePasse,
 });
-let compteCree = false;
+/** Le lien ne sert qu'une fois : une fois accepté, il n'est plus renvoyé. */
+let acceptee = false;
+/** Un envoi est resté sans réponse claire : il a pu réussir. */
+let enDoute = false;
+let bibliothequesAvant: Set<string> | undefined;
 
-/** Le lien a pu servir ou être révoqué pendant la saisie. */
 async function accepter(corps?: Record<'nom' | 'email' | 'motDePasse', string>) {
+  if (acceptee) return;
   try {
     await api.envoyer('POST', chemin, corps);
+    acceptee = true;
+  } catch (cause) {
+    enDoute ||= ['RESEAU', 'INATTENDUE'].includes((cause as ErreurApi).code);
+    throw cause;
+  }
+}
+
+/** Le lien a pu servir ou être révoqué pendant la saisie. */
+async function signalerPerimee(envoi: () => Promise<void>) {
+  try {
+    await envoi();
   } catch (cause) {
     if (!perimee(cause as ErreurApi)) throw cause;
     etat.value = 'vide';
     await nextTick();
     focaliserEcran();
-    return false;
   }
-  return true;
+}
+
+const connecter = () =>
+  ouvrirSession({ email: valeurs.email, motDePasse: valeurs.motDePasse });
+
+/** Après un envoi sans réponse, un refus peut vouloir dire que le compte existe déjà. */
+async function retrouverCompte(refus: ErreurApi) {
+  try {
+    await connecter();
+  } catch (cause) {
+    throw (cause as ErreurApi).code === 'IDENTIFIANTS_INVALIDES' ? refus : cause;
+  }
+  if (session.bibliotheques.some(({ nom }) => nom === invitation.value?.bibliotheque)) {
+    await routeur.replace('/');
+  } else if (perimee(refus)) {
+    throw refus;
+  } else {
+    // le compte existait déjà : l'écran propose maintenant de rejoindre
+    connecte.value = true;
+  }
 }
 
 const creerCompte = (evenement: Event) =>
-  soumettre(evenement, async () => {
-    // le lien ne sert qu'une fois : après une connexion ratée, seule la connexion est refaite
-    compteCree ||= await accepter({ ...valeurs });
-    if (!compteCree) return;
-    await ouvrirSession({ email: valeurs.email, motDePasse: valeurs.motDePasse });
-    await routeur.replace('/');
-  });
+  soumettre(evenement, () =>
+    signalerPerimee(async () => {
+      try {
+        await accepter({ ...valeurs });
+      } catch (cause) {
+        const refus = cause as ErreurApi;
+        if (!enDoute || !(perimee(refus) || refus.code === 'EMAIL_DEJA_UTILISE')) throw refus;
+        return retrouverCompte(refus);
+      }
+      await connecter();
+      await routeur.replace('/');
+    }),
+  );
 
 async function rejoindre() {
-  const avant = new Set(session.bibliotheques.map(({ id }) => id));
+  bibliothequesAvant ??= new Set(session.bibliotheques.map(({ id }) => id));
+  const avant = bibliothequesAvant;
   enCours.value = true;
   echec.value = null;
   try {
-    if (!(await accepter())) return;
-    await chargerMoi();
-    const rejointe = session.bibliotheques.find(({ id }) => !avant.has(id));
-    await routeur.replace(
-      rejointe ? { name: 'collection', params: { bibliothequeId: rejointe.id } } : '/',
-    );
+    await signalerPerimee(async () => {
+      let refus: ErreurApi | null = null;
+      try {
+        await accepter();
+      } catch (cause) {
+        refus = cause as ErreurApi;
+        if (!perimee(refus) && refus.code !== 'DEJA_MEMBRE') throw refus;
+      }
+      // même refusé, le lien a pu servir lors d'un envoi dont la réponse s'est perdue
+      await chargerMoi();
+      const rejointe = session.bibliotheques.find(({ id }) => !avant.has(id));
+      if (refus && !rejointe) throw refus;
+      await routeur.replace(
+        rejointe ? { name: 'collection', params: { bibliothequeId: rejointe.id } } : '/',
+      );
+    });
   } catch (cause) {
     echec.value = cause as ErreurApi;
   } finally {

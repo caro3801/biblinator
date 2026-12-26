@@ -193,6 +193,154 @@ describe('Invitation', () => {
     expect(routeur.currentRoute.value.fullPath).toBe(`/b/${B2}/collection`);
   });
 
+  describe('coupure autour de l’acceptation', () => {
+    const POST = `POST ${INVITATION}`;
+    const INVALIDE: [number, unknown] = [
+      422,
+      { code: 'INVITATION_INVALIDE', message: 'Invitation invalide.' },
+    ];
+    const FAUX: [number, unknown] = [
+      401,
+      { code: 'IDENTIFIANTS_INVALIDES', message: 'E-mail ou mot de passe faux.' },
+    ];
+    const chezBob = { id: B2, nom: 'Chez Bob', role: 'invite' };
+
+    /** Comme le vrai serveur : le lien ne sert qu’une fois, même si sa réponse se perd. */
+    function serveurAUsageUnique({
+      connecte = false,
+      avant = [] as unknown[],
+      /** Ce qui arrive au premier envoi du lien. */
+      premier = 'recu' as 'recu' | 'reponse perdue' | 'demande perdue',
+      refus = INVALIDE,
+      compteExistant = false,
+    }) {
+      const etat = { moiCoupe: false, lienMort: false, acceptee: false, compte: compteExistant };
+      let envois = 0;
+      const appels = serveur(
+        (appel) => {
+          const { methode, chemin } = appel;
+          if (chemin === '/api/moi' && etat.moiCoupe) return 'coupure';
+          if (chemin === '/api/moi' && (connecte || etat.compte)) {
+            const bibliotheques = etat.acceptee ? [...avant, chezBob] : avant;
+            return connecte || sessionOuverte() ? [200, { compte: ALICE, bibliotheques }] : undefined;
+          }
+          if (chemin === '/api/session' && !etat.compte) return FAUX;
+          if (chemin !== INVITATION || methode === 'GET') return invitation()(appel);
+          envois++;
+          if (envois === 1 && premier === 'demande perdue') return 'coupure';
+          if (etat.acceptee || etat.lienMort) return refus;
+          if (refus !== INVALIDE && etat.compte) return refus;
+          etat.acceptee = etat.compte = true;
+          return envois === 1 && premier === 'reponse perdue' ? 'coupure' : [204];
+        },
+        { connecte },
+      );
+      const sessionOuverte = () => chemins(appels).includes('POST /api/session');
+      return { appels, etat };
+    }
+
+    async function rejoindre({ bouton }: Awaited<ReturnType<typeof ouvrir>>) {
+      await bouton('Rejoindre la bibliothèque').trigger('click');
+      await stabiliser();
+    }
+
+    async function creer({ app, champ }: Awaited<ReturnType<typeof ouvrir>>) {
+      await champ('Nom').setValue('Alice');
+      await champ('E-mail').setValue(ALICE.email);
+      await champ('Mot de passe').setValue(MOT_DE_PASSE);
+      await app.get('form').trigger('submit');
+      await stabiliser();
+    }
+
+    it('connecté, lien accepté puis coupure : réessayer ne renvoie pas le lien', async () => {
+      const { appels, etat } = serveurAUsageUnique({
+        connecte: true,
+        avant: moi().bibliotheques,
+      });
+      const site = await ouvrir('/invitation/jeton-1');
+      etat.moiCoupe = true;
+      await rejoindre(site);
+      expect(site.app.get('[role=alert]').text()).toContain('Le site ne répond pas.');
+
+      etat.moiCoupe = false;
+      await rejoindre(site);
+      expect(chemins(appels).filter((c) => c === POST)).toHaveLength(1);
+      expect(site.routeur.currentRoute.value.fullPath).toBe(`/b/${B2}/collection`);
+    });
+
+    it.each([
+      ['INVITATION_INVALIDE', INVALIDE],
+      ['DEJA_MEMBRE', [422, { code: 'DEJA_MEMBRE', message: 'Déjà membre.' }] as [number, unknown]],
+    ])('connecté, réponse perdue puis %s : ouvre la bibliothèque rejointe', async (_code, refus) => {
+      serveurAUsageUnique({
+        connecte: true,
+        avant: moi().bibliotheques,
+        premier: 'reponse perdue',
+        refus,
+      });
+      const site = await ouvrir('/invitation/jeton-1');
+      await rejoindre(site);
+      expect(site.app.get('[role=alert]').text()).toContain('Le site ne répond pas.');
+      await rejoindre(site);
+      expect(site.routeur.currentRoute.value.fullPath).toBe(`/b/${B2}/collection`);
+    });
+
+    it('connecté, demande perdue puis lien révoqué : dit que le lien n’est plus valable', async () => {
+      const { etat } = serveurAUsageUnique({
+        connecte: true,
+        avant: moi().bibliotheques,
+        premier: 'demande perdue',
+      });
+      const site = await ouvrir('/invitation/jeton-1');
+      await rejoindre(site);
+      etat.lienMort = true;
+      await rejoindre(site);
+      expect(site.app.get('h1').text()).toBe('Cette invitation n’est plus valable');
+      expect(document.activeElement?.tagName).toBe('H1');
+    });
+
+    it('sans compte, réponse perdue : réessayer connecte au compte déjà créé', async () => {
+      serveurAUsageUnique({ premier: 'reponse perdue' });
+      const site = await ouvrir('/invitation/jeton-1');
+      await creer(site);
+      expect(site.app.get('[role=alert]').text()).toContain('Le site ne répond pas.');
+      await creer(site);
+      expect(site.routeur.currentRoute.value.fullPath).toBe(`/b/${B2}/collection`);
+    });
+
+    it('sans compte, demande perdue puis lien révoqué : dit que le lien n’est plus valable', async () => {
+      const { etat } = serveurAUsageUnique({ premier: 'demande perdue' });
+      const site = await ouvrir('/invitation/jeton-1');
+      await creer(site);
+      etat.lienMort = true;
+      await creer(site);
+      expect(site.app.get('h1').text()).toBe('Cette invitation n’est plus valable');
+    });
+
+    it('sans compte, lien refusé sans coupure avant : aucune connexion n’est tentée', async () => {
+      const { appels, etat } = serveurAUsageUnique({ compteExistant: true });
+      const site = await ouvrir('/invitation/jeton-1');
+      etat.lienMort = true;
+      await creer(site);
+      expect(site.app.get('h1').text()).toBe('Cette invitation n’est plus valable');
+      expect(chemins(appels)).not.toContain('POST /api/session');
+    });
+
+    it('demande perdue, e-mail d’un compte existant : connecte, puis propose de rejoindre', async () => {
+      serveurAUsageUnique({
+        premier: 'demande perdue',
+        compteExistant: true,
+        refus: [422, { code: 'EMAIL_DEJA_UTILISE', message: 'E-mail déjà utilisé.' }],
+      });
+      const site = await ouvrir('/invitation/jeton-1');
+      await creer(site);
+      await creer(site);
+      expect(site.app.text()).toContain(`Vous êtes connecté avec ${ALICE.email}.`);
+      expect(site.app.find('[role=alert]').exists()).toBe(false);
+      site.bouton('Rejoindre la bibliothèque');
+    });
+  });
+
   it('avec un compte mais sans session : la connexion ramène à l’invitation', async () => {
     serveur(invitation());
     const { app } = await ouvrir('/invitation/jeton-1');
