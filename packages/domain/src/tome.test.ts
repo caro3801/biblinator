@@ -16,6 +16,20 @@ describe('lireTome', () => {
     expect(lireTome(libelle)).toEqual({ libelle, numero: null });
   });
 
+  it('numérote jusqu’au plus grand entier exact', () => {
+    expect(lireTome('9007199254740991')).toEqual({
+      libelle: '9007199254740991',
+      numero: Number.MAX_SAFE_INTEGER,
+    });
+  });
+
+  it.each(['9007199254740992', '9007199254740993', '1'.repeat(400)])(
+    'garde sans numéro le nombre trop grand « %s »',
+    (libelle) => {
+      expect(lireTome(libelle)).toEqual({ libelle, numero: null });
+    },
+  );
+
   it('retire les espaces autour d’un libellé', () => {
     expect(lireTome(' Intégrale ')).toEqual({ libelle: 'Intégrale', numero: null });
   });

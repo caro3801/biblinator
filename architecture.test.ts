@@ -1,4 +1,6 @@
 import { execFile } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
@@ -10,15 +12,23 @@ interface Resultat {
   summary: { violations: { rule: { name: string }; from: string; to: string }[] };
 }
 
-function analyser(dossier: string, chemins: string[]): Promise<Resultat> {
+function analyser(
+  dossier: string,
+  chemins: string[],
+  executable = join(racine, 'node_modules/.bin/depcruise'),
+): Promise<Resultat> {
   return new Promise((resoudre, rejeter) => {
     execFile(
-      join(racine, 'node_modules/.bin/depcruise'),
+      executable,
       ['--config', join(racine, '.dependency-cruiser.cjs'), '--output-type', 'json', ...chemins],
       { cwd: dossier, maxBuffer: 64 * 1024 * 1024 },
       (erreur, stdout, stderr) => {
-        if (stdout) resoudre(JSON.parse(stdout) as Resultat);
-        else rejeter(new Error(stderr, { cause: erreur }));
+        // depcruise sort en erreur dès qu'il trouve une violation : seul le JSON fait foi
+        try {
+          resoudre(JSON.parse(stdout) as Resultat);
+        } catch (illisible) {
+          rejeter(new Error(stderr, { cause: erreur ?? illisible }));
+        }
       },
     );
   });
@@ -33,6 +43,20 @@ describe('architecture', () => {
       analyser(racine, ['packages', 'apps']),
       analyser(exemples, ['packages', 'apps']),
     ]);
+  });
+
+  it('une sortie illisible fait échouer l’analyse avec la sortie d’erreur', async () => {
+    const dossier = mkdtempSync(join(tmpdir(), 'bedenator-architecture-'));
+    const enPanne = join(dossier, 'depcruise');
+    writeFileSync(enPanne, '#!/bin/sh\necho "{ tronqu"\necho "panne du cruiser" >&2\n', {
+      mode: 0o755,
+    });
+
+    try {
+      await expect(analyser(dossier, [], enPanne)).rejects.toThrow('panne du cruiser');
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
   });
 
   it('le dépôt ne viole aucune règle', () => {
@@ -60,6 +84,7 @@ describe('architecture', () => {
   it.each([
     ['packages/domain/src/importe-pg.ts', 'domaine-sans-dependance'],
     ['packages/domain/src/importe-pg.test.ts', 'domaine-sans-dependance'],
+    ['packages/domain/src/test/importe-pg.ts', 'domaine-sans-dependance'],
     ['packages/application/src/importe-serveur.ts', 'application-vers-domaine-et-contrats'],
     ['packages/application/src/importe-contrat.ts', 'application-contrats-en-types'],
     ['packages/contracts/src/importe-pg.ts', 'contrats-vers-zod-et-domaine'],
@@ -75,6 +100,7 @@ describe('architecture', () => {
     'packages/domain/src/permis.test.ts',
     // les aides de `src/test/` sont du code de test
     'packages/domain/src/test/aide.ts',
+    'packages/application/src/test/aide.ts',
     'packages/application/src/permis.ts',
     'packages/application/src/permis.test.ts',
     'packages/contracts/src/permis.ts',

@@ -79,8 +79,7 @@ function decider(etat: EtatSerie, cmd: CommandeSerie): EvenementSerie[] {
       if (cmd.suivie === etat.suivie) return [];
       return [{ type: cmd.suivie ? 'SuiviActive' : 'SuiviArrete', donnees: {} }];
     case 'NoterManquant': {
-      const { manquant } = cmd;
-      if (!manquant.tome.libelle.trim()) throw new ErreurMetier('TOME_REQUIS');
+      const manquant = lireManquant(cmd.manquant);
       const ancien = etat.manquants.get(manquant.manquantId);
       if (ancien && identiques(ancien, manquant)) return [];
       return [{ type: 'ManquantNote', donnees: manquant }];
@@ -104,6 +103,21 @@ function lireNom(saisie: string): string {
   const nom = saisie.trim();
   if (!nom) throw new ErreurMetier('NOM_VIDE');
   return nom;
+}
+
+/** Champ par champ : l'événement ne garde rien d'autre de ce que l'appelant a transmis. */
+function lireManquant(saisie: Manquant): Manquant {
+  const { manquantId, tome, titre, fiabilite, verifie, remarque } = saisie;
+  const libelle = tome.libelle.trim();
+  if (!libelle) throw new ErreurMetier('TOME_REQUIS');
+  return {
+    manquantId,
+    tome: { libelle, numero: tome.numero },
+    titre,
+    fiabilite,
+    verifie,
+    remarque,
+  };
 }
 
 function identiques(a: Manquant, b: Manquant): boolean {

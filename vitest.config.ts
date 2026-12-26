@@ -18,6 +18,9 @@ export default defineConfig({
         test: {
           name: 'integration',
           include: [`{packages,apps}/*/src/${INTEGRATION}`],
+          testTimeout: 30_000,
+          // démarrage du conteneur, téléchargement de l'image compris
+          hookTimeout: 180_000,
         },
       },
     ],

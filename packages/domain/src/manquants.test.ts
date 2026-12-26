@@ -166,7 +166,7 @@ describe('note sans numéro', () => {
   });
 
   it.each([
-    ['2 et +', '2'],
+    ['3+', '3+'],
     ['2 et +', '2 et +'],
     ['Suite', 'Suite'],
   ])('garde le libellé ouvert « %s » même avec « %s » possédé', (ouvert, possede) => {
@@ -209,6 +209,13 @@ describe('note liée à un souhait', () => {
     expect(calculer({ albums: [album('5')], notes: [cinq], souhaits })).toEqual([
       caseDe(cinq, 'commande'),
     ]);
+  });
+
+  it('n’est pas un trou quand l’album souhaité d’un autre tome la satisfait', () => {
+    const souhaits = [souhait('voulu', 'recu', cinq.manquantId)];
+    const albums = [album('4'), album('6', { albumId: 'voulu' })];
+
+    expect(calculer({ albums, notes: [cinq], souhaits })).toEqual([]);
   });
 
   it('prend le statut du souhait en cours à côté d’un souhait reçu', () => {

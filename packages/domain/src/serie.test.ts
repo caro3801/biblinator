@@ -99,6 +99,20 @@ describe('NoterManquant', () => {
       .alors([]);
   });
 
+  const saisi = {
+    ...cinq,
+    tome: { libelle: ' 5 ', numero: 5, enTrop: 'x' },
+    email: 'x@example.test',
+  };
+
+  it('ne garde que les champs d’un manquant, le libellé rogné', () => {
+    etantDonne([ajoutee]).quand(noter(saisi)).alors([notee()]);
+  });
+
+  it('n’émet rien si seuls les espaces du libellé changent', () => {
+    etantDonne([ajoutee, notee()]).quand(noter(saisi)).alors([]);
+  });
+
   it('refuse un tome sans libellé', () => {
     etantDonne([ajoutee])
       .quand(noter({ ...cinq, tome: { libelle: ' ', numero: null } }))
