@@ -1,3 +1,4 @@
+export * from './bibliotheque.ts';
 export * from './isbn.ts';
 export * from './partage.ts';
 export * from './semblables.ts';

@@ -66,12 +66,15 @@ describe('architecture', () => {
     ['packages/contracts/src/importe-domaine.ts', 'contrats-domaine-en-types'],
     ['apps/web/src/importe-application.ts', 'interface-sans-application-ni-serveur'],
     ['apps/web/src/importe-serveur.ts', 'interface-sans-application-ni-serveur'],
+    ['packages/domain/src/importe-aide.ts', 'code-sans-aide-de-test'],
   ])('%s enfreint seulement %s', (fichier, regle) => {
     expect(reglesEnfreintes(fichier)).toEqual([regle]);
   });
 
   it.each([
     'packages/domain/src/permis.test.ts',
+    // les aides de `src/test/` sont du code de test
+    'packages/domain/src/test/aide.ts',
     'packages/application/src/permis.ts',
     'packages/application/src/permis.test.ts',
     'packages/contracts/src/permis.ts',

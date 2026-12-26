@@ -1,6 +1,8 @@
 const { join } = require('node:path');
 
-const TEST = '\\.test\\.ts$';
+// Les fichiers `*.test.ts` et les aides rangées dans `src/test/`.
+const AIDES = '^(packages|apps)/[^/]+/src/test/';
+const TEST = `\\.test\\.ts$|${AIDES}`;
 // Vitest est la seule bibliothèque admise en plus, et seulement dans les tests.
 const VITEST = '(^|/)node_modules/vitest/|^vitest$';
 const ZOD = '(^|/)node_modules/zod/|^zod(/|$)';
@@ -45,6 +47,12 @@ module.exports = {
       'packages/contracts',
     ),
     enTypes('contrats-domaine-en-types', { path: '^packages/contracts/' }, 'packages/domain'),
+    {
+      name: 'code-sans-aide-de-test',
+      severity: 'error',
+      from: { pathNot: TEST },
+      to: { path: AIDES },
+    },
     {
       name: 'interface-sans-application-ni-serveur',
       severity: 'error',
