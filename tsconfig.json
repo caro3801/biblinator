@@ -9,6 +9,7 @@
     "architecture.test.ts",
     "eslint.test.ts",
     "paquets.test.ts",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "apps/web/vite.config.ts"
   ]
 }

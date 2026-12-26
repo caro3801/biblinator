@@ -27,8 +27,12 @@ export default defineConfig(
   {
     files: ['**/*.vue'],
     languageOptions: { parserOptions: { parser: tseslint.parser } },
-    // vue-tsc le vérifie déjà, et connaît les globales que cette règle ignore
-    rules: { 'no-undef': 'off' },
+    rules: {
+      // vue-tsc le vérifie déjà, et connaît les globales que cette règle ignore
+      'no-undef': 'off',
+      // nos composants sont importés par leur nom, français et en majuscule : aucun conflit avec HTML
+      'vue/multi-word-component-names': 'off',
+    },
   },
   {
     files: ['**/*.cjs'],

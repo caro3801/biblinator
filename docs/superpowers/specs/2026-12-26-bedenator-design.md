@@ -184,7 +184,7 @@ Le port RechercheDeNotices est réalisé par le service SRU du catalogue génér
 
 - La recherche par ISBN utilise le critère `bib.fuzzyISBN` : essayé sur l'API, `bib.isbn` ne rapproche pas ISBN-10 et ISBN-13 et rate des albums anciens. Si plusieurs fiches reviennent, l'utilisateur choisit.
 - Une fiche trouvée **préremplit** le formulaire ; rien n'est enregistré sans validation.
-- Si la BnF ne répond pas en 5 secondes ou ne trouve rien, la saisie manuelle reste possible, avec un message clair.
+- Si la BnF ne répond pas en 15 secondes (jusqu'à 11 mesurées) ou ne trouve rien, la saisie manuelle reste possible, avec un message clair.
 - La BnF a annoncé un changement de catalogage en juin 2026. **Le format réel des réponses est à vérifier au tout début du lot 1**, sur une dizaine d'albums de la collection cherchés par titre, puis par l'ISBN relevé au dos de trois d'entre eux par la maîtrise d'ouvrage, dont si possible un album ancien à ISBN-10.
 - Les couvertures ne sont pas incluses au lot 1, faute de source libre vérifiée. **[Choix]**
 
@@ -198,18 +198,18 @@ Colonnes de l'onglet Inventaire : Série / Titre, Tome, Titre du tome, Auteurs, 
 
 | Cas constaté | Traitement |
 |---|---|
-| 227 lignes pour 236 BD | « 1-10 » est développé en dix exemplaires |
+| 228 lignes pour 237 BD | « 1-10 » est développé en dix exemplaires |
 | Ligne sans tome | album hors série ; « Série / Titre » devient le titre |
 | Tome sans titre | titre laissé vide, affiché « Série, tome N » |
 | Lignes identiques ou même album sur deux étagères | un album, deux exemplaires |
 | Même série et même tome, titres différents | deux albums |
 | « Intégrale » | libellé de tome, sans numéro de tri |
-| 8 lignes sans emplacement | exemplaire « à ranger » |
+| 9 lignes sans emplacement | exemplaire « à ranger » |
 | Auteurs séparés par des virgules | découpés ; une parenthèse reste entière |
 | Remarque | conservée telle quelle |
 | Propriétaire inconnu | ligne signalée dans l'aperçu |
 
-Onglet Tomes manquants (14 lignes) : Vérifié, Série, Tome(s) manquant(s), Titre, Fiabilité, Remarque. Chaque série est marquée « à compléter ». Une plage fermée (« 5 à 8 », « 5-6 ») devient un manquant par tome, avec les mêmes titre, fiabilité, vérification et remarque. Les libellés ouverts (« 2 et + », « Suite ») sont gardés tels quels. Une ligne « commandé, pas encore reçu » est à passer en souhait commandé depuis l'aperçu.
+Onglet Tomes manquants (14 lignes) : Vérifié, Série, Tome(s) manquant(s), Titre, Fiabilité, Remarque. Chaque série est marquée « à compléter ». Une plage fermée (« 5 à 8 », « 5-6 ») devient un manquant par tome, avec les mêmes fiabilité, vérification et remarque ; son titre commun (« Le Cycle de l'air I et II ») passe en remarque, sinon l'ajout d'un vrai tome ne retirerait pas le manquant (règle 11). Les libellés ouverts (« 2 et + », « Suite ») sont gardés tels quels. Une ligne « commandé, pas encore reçu » est à passer en souhait commandé depuis l'aperçu.
 
 **Déroulé** : envoi des fichiers, aperçu (créations, doublons, lignes en erreur), correction, confirmation. Rien n'est écrit avant la confirmation, et tout est écrit ou rien. Réimporter un fichier déjà importé déclenche un avertissement.
 
@@ -314,14 +314,14 @@ Les tâches sont gérées avec **beads** (`bd`), et **beads ne doit rien envoyer
 
 ## 15. Le lot 1 est réussi quand
 
-1. L'import de la feuille donne 236 exemplaires, et les 4 albums en double ont chacun deux exemplaires.
+1. L'import de la feuille donne 237 exemplaires, et les 4 albums en double ont chacun deux exemplaires.
 2. Les 14 séries à compléter et leurs manquants sont repris, le tome déjà commandé étant marqué « commandé ».
 3. Deux membres ont chacun leur compte, et l'historique distingue leurs actions.
 4. Toute la collection peut être attribuée en lot, par série ou emplacement.
 5. Un invité ne peut rien modifier, même en appelant l'API directement.
 6. Une sauvegarde restaurée sur une machine vierge redonne la collection et l'historique.
 
-Les chiffres 236 et 14 sont ceux du 2026-12-26 ; ils changeront si la feuille est modifiée.
+Les chiffres 237 et 14 sont ceux de l'export du 2026-12-26 ; ils changeront si la feuille est modifiée.
 
 ## 16. Laissé au constructeur
 

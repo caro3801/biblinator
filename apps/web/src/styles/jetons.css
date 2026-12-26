@@ -1,0 +1,51 @@
+/* Seul fichier où une couleur s'écrit en dur. Valeurs : docs/design-system/systeme.css. */
+:root {
+  --fond: #f7f9fa;
+  --surface: #fff;
+  --texte: #13202b;
+  --texte-2: #4b5b68;
+  --sur-fonce: #fff;
+  --nuit: #12355b;
+  --nuit-survol: #1c4a7c;
+  --nuit-clair: #e4ebf2;
+  --action: #b93f17;
+  --action-fort: #983210;
+  --erreur: #a1122b;
+  --erreur-fond: #fcedef;
+  --reussite: #17633f;
+  --reussite-fond: #e7f4ed;
+  --commande: #5c4500;
+  --commande-fond: #fff3c4;
+  --commande-bord: #8f6e00;
+  --dedicace: #ffc21a;
+  --bord: #7c8d9b;
+  --manque: #6c7d8a;
+  --focus: #1f6feb;
+
+  --filet: #d3dce2;
+  --squelette: #dbe3e8;
+  --ombre: #0005;
+  --voile: #13202b99;
+
+  --police: 'Schibsted Grotesk Variable', sans-serif;
+  --t-menu: 0.75rem;
+  --t-petit: 0.875rem;
+  --t-corps: 1rem;
+  --t-sous: 1.1875rem;
+  --t-titre: 1.625rem;
+
+  --e1: 0.25rem;
+  --e2: 0.5rem;
+  --e3: 0.75rem;
+  --e4: 1rem;
+  --e6: 1.5rem;
+  --e8: 2rem;
+
+  --r1: 0.25rem;
+  --r2: 0.375rem;
+  --cible: 2.75rem;
+
+  /* place prise par le menu : en bas sous 1024 px, à gauche au-delà */
+  --menu-bas: 3.25rem;
+  --menu-gauche: 12rem;
+}

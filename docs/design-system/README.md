@@ -38,6 +38,8 @@ Approuvé par la maîtrise d'ouvrage le 2026-12-26, avec la fiche d'une BD et l'
 | Champ | Étiquette visible au-dessus. Erreur en dessous, reliée au champ, commençant par « Erreur : » et disant quoi corriger. |
 | Message | Information, réussite ou erreur : barre de couleur et texte qui se suffit. |
 | Annulation | Bandeau sombre, 10 secondes, annoncé aux lecteurs d'écran. |
+| Dialogue | Fenêtre au centre, voile derrière, titre et « Fermer ». Échap ferme, le focus revient à l'élément qui l'a ouvert. |
+| Lien unique | Dialogue avec le lien et « Copier le lien ». Prévient si on ferme sans avoir copié. |
 | Attente, vide | Squelette à la forme du contenu. Un écran vide propose l'action suivante. |
 
 ## Mots
